@@ -1,0 +1,770 @@
+[
+ {
+  "id": "s001",
+  "title": "Data Analyst Intern",
+  "company": "Saguaro Analytics",
+  "loc": "Phoenix, AZ",
+  "type": "Internship",
+  "mode": "On-site",
+  "tags": [
+   "SQL",
+   "Excel",
+   "Tableau"
+  ],
+  "description": "Saguaro Analytics is hiring a Data Analyst Intern for the customer team (on-site, Phoenix, AZ). You will clean and analyze operational data, build dashboards, and present findings to stakeholders. Required: SQL, Excel, Tableau, statistics, Python. Preferred: dbt, A/B testing, Looker. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 16,
+  "url": ""
+ },
+ {
+  "id": "s002",
+  "title": "Product Analyst Intern",
+  "company": "Harbor & Vale Consulting",
+  "loc": "Tucson, AZ",
+  "type": "Internship",
+  "mode": "Hybrid",
+  "tags": [
+   "SQL",
+   "product metrics",
+   "experimentation"
+  ],
+  "description": "Harbor & Vale Consulting is hiring a Product Analyst Intern for the customer team (hybrid, Tucson, AZ). You will define product metrics, size opportunities, and partner with product managers on experiments. Required: SQL, product metrics, experimentation, Excel. Preferred: Amplitude, Python, A/B testing. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 7,
+  "url": ""
+ },
+ {
+  "id": "s003",
+  "title": "Software Engineer Intern",
+  "company": "Harbor & Vale Consulting",
+  "loc": "Remote (US)",
+  "type": "Internship",
+  "mode": "Remote",
+  "tags": [
+   "Python",
+   "Git",
+   "REST APIs"
+  ],
+  "description": "Harbor & Vale Consulting is hiring a Software Engineer Intern for the risk team (remote, Salt Lake City, UT). You will build and test backend services, review code, and ship features with a small team. Required: Python, Git, REST APIs, data structures. Preferred: TypeScript, AWS, Docker. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 15,
+  "url": ""
+ },
+ {
+  "id": "s004",
+  "title": "Machine Learning Engineer Intern",
+  "company": "Bluebonnet Bank",
+  "loc": "Austin, TX",
+  "type": "Internship",
+  "mode": "On-site",
+  "tags": [
+   "Python",
+   "PyTorch",
+   "machine learning"
+  ],
+  "description": "Bluebonnet Bank is hiring a Machine Learning Engineer Intern for the risk team (on-site, Austin, TX). You will train, evaluate and deploy models, and monitor them in production. Required: Python, PyTorch, machine learning, SQL. Preferred: MLOps, LLMs, Docker. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 6,
+  "url": ""
+ },
+ {
+  "id": "s005",
+  "title": "UX Researcher Intern",
+  "company": "Quillstone Education",
+  "loc": "Chicago, IL",
+  "type": "Internship",
+  "mode": "Hybrid",
+  "tags": [
+   "user interviews",
+   "usability testing",
+   "survey design"
+  ],
+  "description": "Quillstone Education is hiring a UX Researcher Intern for the customer team (hybrid, Chicago, IL). You will plan and run research studies and turn findings into design recommendations. Required: user interviews, usability testing, survey design. Preferred: Figma, statistics, Dovetail. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 10,
+  "url": ""
+ },
+ {
+  "id": "s006",
+  "title": "Business Analyst Intern",
+  "company": "Riverbend Robotics",
+  "loc": "Remote (US)",
+  "type": "Internship",
+  "mode": "Remote",
+  "tags": [
+   "Excel",
+   "requirements gathering",
+   "SQL"
+  ],
+  "description": "Riverbend Robotics is hiring a Business Analyst Intern for the growth team (remote, Phoenix, AZ). You will gather requirements, map processes, and report on KPIs for operations leaders. Required: Excel, requirements gathering, SQL, process mapping. Preferred: Power BI, Jira, Visio. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 12,
+  "url": ""
+ },
+ {
+  "id": "s007",
+  "title": "Marketing Analyst Intern",
+  "company": "Saguaro Analytics",
+  "loc": "Denver, CO",
+  "type": "Internship",
+  "mode": "On-site",
+  "tags": [
+   "Excel",
+   "Google Analytics",
+   "SQL"
+  ],
+  "description": "Saguaro Analytics is hiring a Marketing Analyst Intern for the research team (on-site, Denver, CO). You will measure campaign performance and recommend budget shifts across channels. Required: Excel, Google Analytics, SQL, campaign reporting. Preferred: Python, HubSpot, A/B testing. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 15,
+  "url": ""
+ },
+ {
+  "id": "s008",
+  "title": "Data Engineer Intern",
+  "company": "Tangent Retail",
+  "loc": "Phoenix, AZ",
+  "type": "Internship",
+  "mode": "Hybrid",
+  "tags": [
+   "SQL",
+   "Python",
+   "ETL"
+  ],
+  "description": "Tangent Retail is hiring a Data Engineer Intern for the operations team (hybrid, Phoenix, AZ). You will build reliable pipelines and data models that analysts and models depend on. Required: SQL, Python, ETL, data modeling. Preferred: Airflow, Spark, Snowflake. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 16,
+  "url": ""
+ },
+ {
+  "id": "s009",
+  "title": "Associate Data Analyst",
+  "company": "Redrock Games",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "SQL",
+   "Excel",
+   "Tableau"
+  ],
+  "description": "Redrock Games is hiring a Associate Data Analyst for the clinical team (remote, Austin, TX). You will clean and analyze operational data, build dashboards, and present findings to stakeholders. Required: SQL, Excel, Tableau, statistics, Python. Preferred: dbt, A/B testing, Looker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 0,
+  "url": ""
+ },
+ {
+  "id": "s010",
+  "title": "Associate Product Analyst",
+  "company": "Cactus Cloud",
+  "loc": "New York, NY",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "SQL",
+   "product metrics",
+   "experimentation"
+  ],
+  "description": "Cactus Cloud is hiring a Associate Product Analyst for the growth team (on-site, New York, NY). You will define product metrics, size opportunities, and partner with product managers on experiments. Required: SQL, product metrics, experimentation, Excel. Preferred: Amplitude, Python, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 11,
+  "url": ""
+ },
+ {
+  "id": "s011",
+  "title": "Associate Software Engineer",
+  "company": "Helio Grid Energy",
+  "loc": "Tucson, AZ",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "Python",
+   "Git",
+   "REST APIs"
+  ],
+  "description": "Helio Grid Energy is hiring a Associate Software Engineer for the research team (hybrid, Tucson, AZ). You will build and test backend services, review code, and ship features with a small team. Required: Python, Git, REST APIs, data structures. Preferred: TypeScript, AWS, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 7,
+  "url": ""
+ },
+ {
+  "id": "s012",
+  "title": "Associate Machine Learning Engineer",
+  "company": "Cactus Cloud",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "Python",
+   "PyTorch",
+   "machine learning"
+  ],
+  "description": "Cactus Cloud is hiring a Associate Machine Learning Engineer for the customer team (remote, Salt Lake City, UT). You will train, evaluate and deploy models, and monitor them in production. Required: Python, PyTorch, machine learning, SQL. Preferred: MLOps, LLMs, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 10,
+  "url": ""
+ },
+ {
+  "id": "s013",
+  "title": "Associate UX Researcher",
+  "company": "Sonora Biotech",
+  "loc": "Austin, TX",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "user interviews",
+   "usability testing",
+   "survey design"
+  ],
+  "description": "Sonora Biotech is hiring a Associate UX Researcher for the research team (on-site, Austin, TX). You will plan and run research studies and turn findings into design recommendations. Required: user interviews, usability testing, survey design. Preferred: Figma, statistics, Dovetail. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 13,
+  "url": ""
+ },
+ {
+  "id": "s014",
+  "title": "Associate Business Analyst",
+  "company": "Helio Grid Energy",
+  "loc": "New York, NY",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "Excel",
+   "requirements gathering",
+   "SQL"
+  ],
+  "description": "Helio Grid Energy is hiring a Associate Business Analyst for the customer team (hybrid, New York, NY). You will gather requirements, map processes, and report on KPIs for operations leaders. Required: Excel, requirements gathering, SQL, process mapping. Preferred: Power BI, Jira, Visio. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 3,
+  "url": ""
+ },
+ {
+  "id": "s015",
+  "title": "Associate Marketing Analyst",
+  "company": "Mesa Ridge Health",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "Excel",
+   "Google Analytics",
+   "SQL"
+  ],
+  "description": "Mesa Ridge Health is hiring a Associate Marketing Analyst for the growth team (remote, San Diego, CA). You will measure campaign performance and recommend budget shifts across channels. Required: Excel, Google Analytics, SQL, campaign reporting. Preferred: Python, HubSpot, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 8,
+  "url": ""
+ },
+ {
+  "id": "s016",
+  "title": "Associate Data Engineer",
+  "company": "Tangent Retail",
+  "loc": "Salt Lake City, UT",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "SQL",
+   "Python",
+   "ETL"
+  ],
+  "description": "Tangent Retail is hiring a Associate Data Engineer for the research team (on-site, Salt Lake City, UT). You will build reliable pipelines and data models that analysts and models depend on. Required: SQL, Python, ETL, data modeling. Preferred: Airflow, Spark, Snowflake. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 4,
+  "url": ""
+ },
+ {
+  "id": "s017",
+  "title": "Junior Data Analyst",
+  "company": "Lumen Grove Media",
+  "loc": "Tucson, AZ",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "SQL",
+   "Excel",
+   "Tableau"
+  ],
+  "description": "Lumen Grove Media is hiring a Junior Data Analyst for the platform team (hybrid, Tucson, AZ). You will clean and analyze operational data, build dashboards, and present findings to stakeholders. Required: SQL, Excel, Tableau, statistics, Python. Preferred: dbt, A/B testing, Looker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 2,
+  "url": ""
+ },
+ {
+  "id": "s018",
+  "title": "Junior Product Analyst",
+  "company": "Lumen Grove Media",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "SQL",
+   "product metrics",
+   "experimentation"
+  ],
+  "description": "Lumen Grove Media is hiring a Junior Product Analyst for the clinical team (remote, Boston, MA). You will define product metrics, size opportunities, and partner with product managers on experiments. Required: SQL, product metrics, experimentation, Excel. Preferred: Amplitude, Python, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 8,
+  "url": ""
+ },
+ {
+  "id": "s019",
+  "title": "Junior Software Engineer",
+  "company": "Redrock Games",
+  "loc": "San Diego, CA",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "Python",
+   "Git",
+   "REST APIs"
+  ],
+  "description": "Redrock Games is hiring a Junior Software Engineer for the platform team (on-site, San Diego, CA). You will build and test backend services, review code, and ship features with a small team. Required: Python, Git, REST APIs, data structures. Preferred: TypeScript, AWS, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 20,
+  "url": ""
+ },
+ {
+  "id": "s020",
+  "title": "Junior Machine Learning Engineer",
+  "company": "Harbor & Vale Consulting",
+  "loc": "Seattle, WA",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "Python",
+   "PyTorch",
+   "machine learning"
+  ],
+  "description": "Harbor & Vale Consulting is hiring a Junior Machine Learning Engineer for the risk team (hybrid, Seattle, WA). You will train, evaluate and deploy models, and monitor them in production. Required: Python, PyTorch, machine learning, SQL. Preferred: MLOps, LLMs, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 7,
+  "url": ""
+ },
+ {
+  "id": "s021",
+  "title": "Junior UX Researcher",
+  "company": "Northwind Clinics",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "user interviews",
+   "usability testing",
+   "survey design"
+  ],
+  "description": "Northwind Clinics is hiring a Junior UX Researcher for the growth team (remote, Boston, MA). You will plan and run research studies and turn findings into design recommendations. Required: user interviews, usability testing, survey design. Preferred: Figma, statistics, Dovetail. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 10,
+  "url": ""
+ },
+ {
+  "id": "s022",
+  "title": "Junior Business Analyst",
+  "company": "Pinecrest Insurance",
+  "loc": "New York, NY",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "Excel",
+   "requirements gathering",
+   "SQL"
+  ],
+  "description": "Pinecrest Insurance is hiring a Junior Business Analyst for the growth team (on-site, New York, NY). You will gather requirements, map processes, and report on KPIs for operations leaders. Required: Excel, requirements gathering, SQL, process mapping. Preferred: Power BI, Jira, Visio. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 16,
+  "url": ""
+ },
+ {
+  "id": "s023",
+  "title": "Junior Marketing Analyst",
+  "company": "Saguaro Analytics",
+  "loc": "Boston, MA",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "Excel",
+   "Google Analytics",
+   "SQL"
+  ],
+  "description": "Saguaro Analytics is hiring a Junior Marketing Analyst for the research team (hybrid, Boston, MA). You will measure campaign performance and recommend budget shifts across channels. Required: Excel, Google Analytics, SQL, campaign reporting. Preferred: Python, HubSpot, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 16,
+  "url": ""
+ },
+ {
+  "id": "s024",
+  "title": "Junior Data Engineer",
+  "company": "Juniper Civic Labs",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "SQL",
+   "Python",
+   "ETL"
+  ],
+  "description": "Juniper Civic Labs is hiring a Junior Data Engineer for the research team (remote, Phoenix, AZ). You will build reliable pipelines and data models that analysts and models depend on. Required: SQL, Python, ETL, data modeling. Preferred: Airflow, Spark, Snowflake. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 12,
+  "url": ""
+ },
+ {
+  "id": "s025",
+  "title": "Data Analyst",
+  "company": "Saguaro Analytics",
+  "loc": "Salt Lake City, UT",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "SQL",
+   "Excel",
+   "Tableau"
+  ],
+  "description": "Saguaro Analytics is hiring a Data Analyst for the risk team (on-site, Salt Lake City, UT). You will clean and analyze operational data, build dashboards, and present findings to stakeholders. Required: SQL, Excel, Tableau, statistics, Python. Preferred: dbt, A/B testing, Looker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 4,
+  "url": ""
+ },
+ {
+  "id": "s026",
+  "title": "Product Analyst",
+  "company": "Sonora Biotech",
+  "loc": "Phoenix, AZ",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "SQL",
+   "product metrics",
+   "experimentation"
+  ],
+  "description": "Sonora Biotech is hiring a Product Analyst for the platform team (hybrid, Phoenix, AZ). You will define product metrics, size opportunities, and partner with product managers on experiments. Required: SQL, product metrics, experimentation, Excel. Preferred: Amplitude, Python, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 12,
+  "url": ""
+ },
+ {
+  "id": "s027",
+  "title": "Software Engineer",
+  "company": "Northwind Clinics",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "Python",
+   "Git",
+   "REST APIs"
+  ],
+  "description": "Northwind Clinics is hiring a Software Engineer for the platform team (remote, Chicago, IL). You will build and test backend services, review code, and ship features with a small team. Required: Python, Git, REST APIs, data structures. Preferred: TypeScript, AWS, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 5,
+  "url": ""
+ },
+ {
+  "id": "s028",
+  "title": "Machine Learning Engineer",
+  "company": "Mesa Ridge Health",
+  "loc": "Phoenix, AZ",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "Python",
+   "PyTorch",
+   "machine learning"
+  ],
+  "description": "Mesa Ridge Health is hiring a Machine Learning Engineer for the risk team (on-site, Phoenix, AZ). You will train, evaluate and deploy models, and monitor them in production. Required: Python, PyTorch, machine learning, SQL. Preferred: MLOps, LLMs, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 6,
+  "url": ""
+ },
+ {
+  "id": "s029",
+  "title": "UX Researcher",
+  "company": "Mesa Ridge Health",
+  "loc": "Denver, CO",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "user interviews",
+   "usability testing",
+   "survey design"
+  ],
+  "description": "Mesa Ridge Health is hiring a UX Researcher for the operations team (hybrid, Denver, CO). You will plan and run research studies and turn findings into design recommendations. Required: user interviews, usability testing, survey design. Preferred: Figma, statistics, Dovetail. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 4,
+  "url": ""
+ },
+ {
+  "id": "s030",
+  "title": "Business Analyst",
+  "company": "Helio Grid Energy",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "Excel",
+   "requirements gathering",
+   "SQL"
+  ],
+  "description": "Helio Grid Energy is hiring a Business Analyst for the growth team (remote, Austin, TX). You will gather requirements, map processes, and report on KPIs for operations leaders. Required: Excel, requirements gathering, SQL, process mapping. Preferred: Power BI, Jira, Visio. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 6,
+  "url": ""
+ },
+ {
+  "id": "s031",
+  "title": "Marketing Analyst",
+  "company": "Sonora Biotech",
+  "loc": "Salt Lake City, UT",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "Excel",
+   "Google Analytics",
+   "SQL"
+  ],
+  "description": "Sonora Biotech is hiring a Marketing Analyst for the customer team (on-site, Salt Lake City, UT). You will measure campaign performance and recommend budget shifts across channels. Required: Excel, Google Analytics, SQL, campaign reporting. Preferred: Python, HubSpot, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 6,
+  "url": ""
+ },
+ {
+  "id": "s032",
+  "title": "Data Engineer",
+  "company": "Redrock Games",
+  "loc": "Tucson, AZ",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "SQL",
+   "Python",
+   "ETL"
+  ],
+  "description": "Redrock Games is hiring a Data Engineer for the growth team (hybrid, Tucson, AZ). You will build reliable pipelines and data models that analysts and models depend on. Required: SQL, Python, ETL, data modeling. Preferred: Airflow, Spark, Snowflake. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 2,
+  "url": ""
+ },
+ {
+  "id": "s033",
+  "title": "New Grad Data Analyst",
+  "company": "Juniper Civic Labs",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "SQL",
+   "Excel",
+   "Tableau"
+  ],
+  "description": "Juniper Civic Labs is hiring a New Grad Data Analyst for the platform team (remote, New York, NY). You will clean and analyze operational data, build dashboards, and present findings to stakeholders. Required: SQL, Excel, Tableau, statistics, Python. Preferred: dbt, A/B testing, Looker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 1,
+  "url": ""
+ },
+ {
+  "id": "s034",
+  "title": "New Grad Product Analyst",
+  "company": "Tangent Retail",
+  "loc": "Phoenix, AZ",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "SQL",
+   "product metrics",
+   "experimentation"
+  ],
+  "description": "Tangent Retail is hiring a New Grad Product Analyst for the customer team (on-site, Phoenix, AZ). You will define product metrics, size opportunities, and partner with product managers on experiments. Required: SQL, product metrics, experimentation, Excel. Preferred: Amplitude, Python, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 6,
+  "url": ""
+ },
+ {
+  "id": "s035",
+  "title": "New Grad Software Engineer",
+  "company": "Helio Grid Energy",
+  "loc": "San Diego, CA",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "Python",
+   "Git",
+   "REST APIs"
+  ],
+  "description": "Helio Grid Energy is hiring a New Grad Software Engineer for the research team (hybrid, San Diego, CA). You will build and test backend services, review code, and ship features with a small team. Required: Python, Git, REST APIs, data structures. Preferred: TypeScript, AWS, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 10,
+  "url": ""
+ },
+ {
+  "id": "s036",
+  "title": "New Grad Machine Learning Engineer",
+  "company": "Copperline Logistics",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "Python",
+   "PyTorch",
+   "machine learning"
+  ],
+  "description": "Copperline Logistics is hiring a New Grad Machine Learning Engineer for the customer team (remote, San Diego, CA). You will train, evaluate and deploy models, and monitor them in production. Required: Python, PyTorch, machine learning, SQL. Preferred: MLOps, LLMs, Docker. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 1,
+  "url": ""
+ },
+ {
+  "id": "s037",
+  "title": "New Grad UX Researcher",
+  "company": "Riverbend Robotics",
+  "loc": "Phoenix, AZ",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "user interviews",
+   "usability testing",
+   "survey design"
+  ],
+  "description": "Riverbend Robotics is hiring a New Grad UX Researcher for the risk team (on-site, Phoenix, AZ). You will plan and run research studies and turn findings into design recommendations. Required: user interviews, usability testing, survey design. Preferred: Figma, statistics, Dovetail. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 7,
+  "url": ""
+ },
+ {
+  "id": "s038",
+  "title": "New Grad Business Analyst",
+  "company": "Copperline Logistics",
+  "loc": "Chicago, IL",
+  "type": "Full-time",
+  "mode": "Hybrid",
+  "tags": [
+   "Excel",
+   "requirements gathering",
+   "SQL"
+  ],
+  "description": "Copperline Logistics is hiring a New Grad Business Analyst for the risk team (hybrid, Chicago, IL). You will gather requirements, map processes, and report on KPIs for operations leaders. Required: Excel, requirements gathering, SQL, process mapping. Preferred: Power BI, Jira, Visio. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 12,
+  "url": ""
+ },
+ {
+  "id": "s039",
+  "title": "New Grad Marketing Analyst",
+  "company": "Pinecrest Insurance",
+  "loc": "Remote (US)",
+  "type": "Full-time",
+  "mode": "Remote",
+  "tags": [
+   "Excel",
+   "Google Analytics",
+   "SQL"
+  ],
+  "description": "Pinecrest Insurance is hiring a New Grad Marketing Analyst for the clinical team (remote, San Diego, CA). You will measure campaign performance and recommend budget shifts across channels. Required: Excel, Google Analytics, SQL, campaign reporting. Preferred: Python, HubSpot, A/B testing. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 1,
+  "url": ""
+ },
+ {
+  "id": "s040",
+  "title": "New Grad Data Engineer",
+  "company": "Helio Grid Energy",
+  "loc": "New York, NY",
+  "type": "Full-time",
+  "mode": "On-site",
+  "tags": [
+   "SQL",
+   "Python",
+   "ETL"
+  ],
+  "description": "Helio Grid Energy is hiring a New Grad Data Engineer for the research team (on-site, New York, NY). You will build reliable pipelines and data models that analysts and models depend on. Required: SQL, Python, ETL, data modeling. Preferred: Airflow, Spark, Snowflake. Open to new graduates; 0-2 years of experience. Synthetic posting for the VFJ course demo.",
+  "days_ago": 15,
+  "url": ""
+ },
+ {
+  "id": "s041",
+  "title": "Data Analyst Co-op",
+  "company": "Quillstone Education",
+  "loc": "Chicago, IL",
+  "type": "Internship",
+  "mode": "Hybrid",
+  "tags": [
+   "SQL",
+   "Excel",
+   "Tableau"
+  ],
+  "description": "Quillstone Education is hiring a Data Analyst Co-op for the growth team (hybrid, Chicago, IL). You will clean and analyze operational data, build dashboards, and present findings to stakeholders. Required: SQL, Excel, Tableau, statistics, Python. Preferred: dbt, A/B testing, Looker. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 5,
+  "url": ""
+ },
+ {
+  "id": "s042",
+  "title": "Product Analyst Co-op",
+  "company": "Riverbend Robotics",
+  "loc": "Remote (US)",
+  "type": "Internship",
+  "mode": "Remote",
+  "tags": [
+   "SQL",
+   "product metrics",
+   "experimentation"
+  ],
+  "description": "Riverbend Robotics is hiring a Product Analyst Co-op for the clinical team (remote, Boston, MA). You will define product metrics, size opportunities, and partner with product managers on experiments. Required: SQL, product metrics, experimentation, Excel. Preferred: Amplitude, Python, A/B testing. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 4,
+  "url": ""
+ },
+ {
+  "id": "s043",
+  "title": "Software Engineer Co-op",
+  "company": "Helio Grid Energy",
+  "loc": "Tucson, AZ",
+  "type": "Internship",
+  "mode": "On-site",
+  "tags": [
+   "Python",
+   "Git",
+   "REST APIs"
+  ],
+  "description": "Helio Grid Energy is hiring a Software Engineer Co-op for the growth team (on-site, Tucson, AZ). You will build and test backend services, review code, and ship features with a small team. Required: Python, Git, REST APIs, data structures. Preferred: TypeScript, AWS, Docker. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 9,
+  "url": ""
+ },
+ {
+  "id": "s044",
+  "title": "Machine Learning Engineer Co-op",
+  "company": "Lumen Grove Media",
+  "loc": "New York, NY",
+  "type": "Internship",
+  "mode": "Hybrid",
+  "tags": [
+   "Python",
+   "PyTorch",
+   "machine learning"
+  ],
+  "description": "Lumen Grove Media is hiring a Machine Learning Engineer Co-op for the operations team (hybrid, New York, NY). You will train, evaluate and deploy models, and monitor them in production. Required: Python, PyTorch, machine learning, SQL. Preferred: MLOps, LLMs, Docker. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 4,
+  "url": ""
+ },
+ {
+  "id": "s045",
+  "title": "UX Researcher Co-op",
+  "company": "Copperline Logistics",
+  "loc": "Remote (US)",
+  "type": "Internship",
+  "mode": "Remote",
+  "tags": [
+   "user interviews",
+   "usability testing",
+   "survey design"
+  ],
+  "description": "Copperline Logistics is hiring a UX Researcher Co-op for the operations team (remote, New York, NY). You will plan and run research studies and turn findings into design recommendations. Required: user interviews, usability testing, survey design. Preferred: Figma, statistics, Dovetail. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 14,
+  "url": ""
+ },
+ {
+  "id": "s046",
+  "title": "Business Analyst Co-op",
+  "company": "Cactus Cloud",
+  "loc": "Phoenix, AZ",
+  "type": "Internship",
+  "mode": "On-site",
+  "tags": [
+   "Excel",
+   "requirements gathering",
+   "SQL"
+  ],
+  "description": "Cactus Cloud is hiring a Business Analyst Co-op for the platform team (on-site, Phoenix, AZ). You will gather requirements, map processes, and report on KPIs for operations leaders. Required: Excel, requirements gathering, SQL, process mapping. Preferred: Power BI, Jira, Visio. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 15,
+  "url": ""
+ },
+ {
+  "id": "s047",
+  "title": "Marketing Analyst Co-op",
+  "company": "Redrock Games",
+  "loc": "San Diego, CA",
+  "type": "Internship",
+  "mode": "Hybrid",
+  "tags": [
+   "Excel",
+   "Google Analytics",
+   "SQL"
+  ],
+  "description": "Redrock Games is hiring a Marketing Analyst Co-op for the growth team (hybrid, San Diego, CA). You will measure campaign performance and recommend budget shifts across channels. Required: Excel, Google Analytics, SQL, campaign reporting. Preferred: Python, HubSpot, A/B testing. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 0,
+  "url": ""
+ },
+ {
+  "id": "s048",
+  "title": "Data Engineer Co-op",
+  "company": "Helio Grid Energy",
+  "loc": "Remote (US)",
+  "type": "Internship",
+  "mode": "Remote",
+  "tags": [
+   "SQL",
+   "Python",
+   "ETL"
+  ],
+  "description": "Helio Grid Energy is hiring a Data Engineer Co-op for the growth team (remote, Salt Lake City, UT). You will build reliable pipelines and data models that analysts and models depend on. Required: SQL, Python, ETL, data modeling. Preferred: Airflow, Spark, Snowflake. This is a 12-week paid internship for students graduating 2027-2028. Synthetic posting for the VFJ course demo.",
+  "days_ago": 6,
+  "url": ""
+ }
+]

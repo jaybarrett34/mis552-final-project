@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFJ staff console</title>
+<style>
+:root{--bg:#121416;--surface:#1a1d20;--text:#e4e6e8;--muted:#9aa3ab;--line:#2c3136;--accent:#86a9cc;--red:#e07a7a;--amber:#e0b96a;--green:#7fc49a;font-family:ui-sans-serif,system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-size:14px}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--line)}
+header b{font-size:18px;letter-spacing:.04em}
+main{max-width:1180px;margin:0 auto;padding:20px 24px}
+nav button,.btn{background:none;border:1px solid var(--line);color:var(--text);padding:7px 12px;cursor:pointer;font:inherit}
+nav button.on,.btn.primary{background:var(--accent);color:#0e1a26;border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+select,input,textarea{background:var(--surface);color:var(--text);border:1px solid var(--line);padding:7px 9px;font:inherit}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr.click{cursor:pointer}tr.click:hover{background:var(--surface)}
+.badge{display:inline-block;padding:2px 8px;font-size:12px;border:1px solid var(--line)}
+.u5,.u4{border-color:var(--red);color:var(--red)}.u3{border-color:var(--amber);color:var(--amber)}.ok{border-color:var(--green);color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:12px}
+.card{background:var(--surface);border:1px solid var(--line);padding:14px}
+.card .n{font-size:26px;margin-top:4px}.muted{color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);padding:16px;margin-top:16px}
+.msg{padding:8px 10px;margin:6px 0;border:1px solid var(--line);max-width:80%}.msg.me{margin-left:auto;border-color:var(--accent)}
+.err{color:var(--red);margin-top:8px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#login{max-width:340px;margin:80px auto;display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<header><b>VFJ</b><span class="muted">Career center staff console</span><span style="flex:1"></span>
+  <label class="muted">Traffic <select id="mode"><option value="all">all</option><option value="live">live only</option><option value="demo">demo only</option></select></label>
+  <span id="who" class="muted"></span><button class="btn" id="logout" hidden>Log out</button></header>
+<main>
+  <form id="login" hidden>
+    <h2 style="margin:0">Staff sign-in</h2>
+    <input id="u" placeholder="Username" autocomplete="username" required>
+    <input id="p" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit">Sign in</button><div id="lerr" class="err"></div>
+  </form>
+  <section id="app" hidden>
+    <nav class="row"><button data-tab="queue" class="on">Escalation queue</button><button data-tab="accounts">Account usage</button>
+      <button data-tab="usage">AI usage</button><button data-tab="reports">Reports</button></nav>
+    <div id="view"></div>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when = d => d ? new Date(d + (String(d).endsWith('Z') ? '' : 'Z')).toLocaleString() : '—';
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {credentials: 'same-origin'} :
+    {method: 'POST', credentials: 'same-origin', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.detail || 'Request failed (' + r.status + ')'), {status: r.status});
+  return data;
+}
+const state = {tab: 'queue', mode: 'all'};
+const urg = n => `<span class="badge u${n}">urgency ${n}</span>`;
+
+const views = {
+  async queue() {
+    const rows = await api(`/api/admin/tickets?status=active&mode=${state.mode}`);
+    if (!rows.length) return '<p class="muted">No open escalations.</p>';
+    return `<p class="muted">Ordered by triage priority (urgency and coaching need; rules set the floor). Click a ticket to review it.</p>
+      <table><tr><th>Priority</th><th>Ticket</th><th>Student</th><th>Category</th><th>Summary</th><th>Triage</th><th>Status</th><th>Opened</th></tr>
+      ${rows.map(t => `<tr class="click" data-id="${t.id}"><td>${t.priority.toFixed(1)} ${urg(t.urgency)}</td><td>${t.short}</td>
+        <td>${esc(t.user)}${t.origin === 'demo' ? ' <span class="badge">demo</span>' : ''}</td><td>${esc(t.category)}</td>
+        <td>${esc(t.summary)}<div class="muted">${t.rules.map(esc).join(', ')}</div></td>
+        <td><span class="badge">${t.triage_by === 'ai' ? 'AI triage' : 'rules only'}</span></td><td>${t.status}</td><td>${when(t.created_at)}</td></tr>`).join('')}</table>`;
+  },
+  async ticket(id) {
+    const t = await api('/api/admin/tickets/' + id);
+    state.ticket = t.id;
+    return `<button class="btn" data-back>Back to queue</button>
+      <div class="panel"><div class="row"><b>Ticket ${t.short}</b>${urg(t.urgency)}<span class="badge">coaching need ${t.coaching_need}</span>
+        <span class="badge">${esc(t.category)}</span><span class="badge">${t.status}</span></div>
+        <p>${esc(t.summary)}</p><p class="muted">Student: ${esc(t.user)} · rules: ${t.rules.map(esc).join(', ')} · triage by ${t.triage_by} · opened ${when(t.created_at)}</p>
+        <h4>Conversation (PII redacted)</h4>${t.transcript.map(m => `<div class="msg ${m.me ? 'me' : ''}">${esc(m.text)}</div>`).join('')}</div>
+      <div class="panel"><h4 style="margin-top:0">Human decision</h4>
+        ${t.status === 'resolved' ? `<p>Resolved by ${esc(t.resolved_by)} at ${when(t.resolved_at)}:</p><p>${esc(t.resolution)}</p>` : `
+        <p class="muted">The assistant never closes a ticket. Write what you did; the student sees this note.</p>
+        <textarea id="note" rows="4" style="width:100%;box-sizing:border-box" placeholder="e.g. Emailed the student, booked a 1:1 for Thursday, shared the offer-extension template.">${esc(t.resolution)}</textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" data-set="in_review">Mark in review</button>
+        <button class="btn primary" data-set="resolved">Resolve</button></div><div id="terr" class="err"></div>`}</div>`;
+  },
+  async accounts() {
+    const rows = await api(`/api/admin/accounts?mode=${state.mode}`);
+    return `<p class="muted">Last 30 days. AI calls and tokens come from the usage ledger (every provider logs to it).</p>
+      <table><tr><th>Account</th><th>Plan</th><th>Role</th><th>Origin</th><th>AI calls</th><th>Tokens</th><th>Cost (USD)</th><th>Open tickets</th><th>Last AI use</th><th>Joined</th></tr>
+      ${rows.map(r => `<tr><td>${esc(r.username)}</td><td>${r.tier}</td><td>${r.role}</td><td><span class="badge">${r.origin}</span></td>
+        <td>${r.ai_calls}</td><td>${r.tokens.toLocaleString()}</td><td>${r.cost_usd.toFixed(4)}</td>
+        <td>${r.open_tickets ? `<span class="badge u4">${r.open_tickets}</span>` : 0}</td><td>${when(r.last_active)}</td><td>${when(r.created_at)}</td></tr>`).join('')}</table>`;
+  },
+  async usage() {
+    const o = await api(`/api/admin/overview?days=7&mode=${state.mode}`);
+    const t = o.totals;
+    return `<div class="cards">
+      <div class="card"><div class="muted">AI provider</div><div class="n">${esc(o.ai.provider)}</div><div class="muted">${o.ai.available ? 'available' : 'not available'} · ${esc(o.ai.mode)} mode</div></div>
+      <div class="card"><div class="muted">AI calls (7 days)</div><div class="n">${t.calls}</div><div class="muted">${t.errors} errors</div></div>
+      <div class="card"><div class="muted">Tokens in / out</div><div class="n">${(t.in_tokens/1000).toFixed(1)}k / ${(t.out_tokens/1000).toFixed(1)}k</div></div>
+      <div class="card"><div class="muted">Cost (USD)</div><div class="n">${t.cost_usd.toFixed(3)}</div><div class="muted">Claude CLI reports cost; Gemini free tier shows 0</div></div>
+      <div class="card"><div class="muted">Embeddings</div><div class="n" style="font-size:18px">${esc(o.ai.embedder)}</div><div class="muted">${o.ai.recordings} recorded runs</div></div>
+      <div class="card"><div class="muted">Features used</div><div>${o.features.match_reports} resume matches<br>${o.features.jobs_ranked} jobs ranked<br>${o.features.interviews} interviews</div></div></div>
+      <table><tr><th>Provider</th><th>Route</th><th>Calls</th><th>Avg ms</th><th>Errors</th><th>Tokens in</th><th>Tokens out</th><th>Cost</th></tr>
+      ${o.ai_usage.map(r => `<tr><td>${esc(r.provider)}</td><td>${esc(r.route)}</td><td>${r.calls}</td><td>${r.avg_ms}</td>
+        <td>${r.errors ? `<span class="badge u4">${r.errors}</span>` : 0}</td><td>${r.in_tokens}</td><td>${r.out_tokens}</td><td>${r.cost_usd.toFixed(4)}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No AI calls in this window.</td></tr>'}</table>`;
+  },
+  async reports() {
+    const r = await api(`/api/admin/reports?days=14&mode=${state.mode}`);
+    const res = r.resolution;
+    const days = [...new Set(r.daily.map(d => d.day))];
+    const max = Math.max(1, ...days.map(d => r.daily.filter(x => x.day === d).reduce((a, x) => a + x.calls, 0)));
+    return `<div class="cards"><div class="card"><div class="muted">Tickets resolved (14 days)</div><div class="n">${res.resolved}</div></div>
+      <div class="card"><div class="muted">Median time to resolve</div><div class="n">${res.median_hours ?? '—'}${res.median_hours != null ? ' h' : ''}</div></div>
+      <div class="card"><div class="muted">Resolved after AI triage</div><div class="n">${res.by_ai_triage}</div></div></div>
+      <div class="panel"><b>AI calls per day</b><div class="muted">Monitoring metric: daily error share. Rollback rule: above 20% for a day → switch LLM_PROVIDER to replay.</div>
+      ${days.map(d => { const rows = r.daily.filter(x => x.day === d), n = rows.reduce((a, x) => a + x.calls, 0), e = rows.reduce((a, x) => a + x.errors, 0);
+        return `<div class="row" style="margin:6px 0"><span style="width:96px">${d}</span><span style="height:10px;background:var(--accent);width:${Math.round(360 * n / max)}px"></span>
+        <span class="muted">${n} calls${e ? `, <span style="color:var(--red)">${e} errors (${Math.round(100 * e / n)}%)</span>` : ''} · ${rows.map(x => esc(x.provider)).join(', ')}</span></div>`; }).join('') || '<p class="muted">No calls yet.</p>'}</div>
+      <table><tr><th>Category</th><th>Status</th><th>Tickets</th></tr>${r.by_category.map(c => `<tr><td>${esc(c.category)}</td><td>${c.status}</td><td>${c.count}</td></tr>`).join('')}</table>`;
+  },
+};
+
+async function render(id) {
+  const view = $('#view');
+  view.innerHTML = '<p class="muted">Loading…</p>';
+  try { view.innerHTML = id ? await views.ticket(id) : await views[state.tab](); }
+  catch (e) { if (e.status === 401 || e.status === 403) return showLogin(e.status === 403 ? 'This account is not staff.' : ''); view.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$('#view').addEventListener('click', async ev => {
+  const row = ev.target.closest('tr[data-id]'); if (row) return render(row.dataset.id);
+  if (ev.target.closest('[data-back]')) return render();
+  const set = ev.target.closest('[data-set]');
+  if (set) {
+    const id = state.ticket;
+    try { await api('/api/admin/tickets/' + id, {status: set.dataset.set, resolution: $('#note').value}); render(set.dataset.set === 'resolved' ? undefined : id); }
+    catch (e) { $('#terr').textContent = e.message; }
+  }
+});
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b)); state.tab = b.dataset.tab; render(); });
+$('#mode').onchange = e => { state.mode = e.target.value; render(); };
+function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#logout').hidden = true; $('#who').textContent = ''; $('#lerr').textContent = msg || ''; }
+async function boot() {
+  try { const me = await api('/api/me'); if (me.role !== 'staff') return showLogin(me.kind === 'user' ? 'Signed in, but this account is not staff.' : '');
+    $('#login').hidden = true; $('#app').hidden = false; $('#logout').hidden = false; $('#who').textContent = me.username; render(); }
+  catch { showLogin(); }
+}
+$('#login').onsubmit = async e => { e.preventDefault();
+  try { await api('/api/auth/login', {username: $('#u').value, password: $('#p').value, remember: false}); boot(); }
+  catch (err) { $('#lerr').textContent = err.message; } };
+$('#logout').onclick = async () => { await api('/api/auth/logout', {}); showLogin(); };
+boot();
+</script>
+</body>
+</html>

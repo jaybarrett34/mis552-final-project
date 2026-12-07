@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai import gemini
+from app.ai import llm
 from app.models import Resume, ResumeChunk
 from app.rag.store import pack
 from app.resume.structure import chunk, split_sections
@@ -40,15 +40,18 @@ def ingest(db: Session, user_id: str, text: str, source: str, filename: str | No
 
 
 def ensure_embedded(db: Session, r: Resume) -> bool:
-    if r.embedded:
+    dim = llm.embedder().dim
+    rows = list(db.scalars(select(ResumeChunk).where(ResumeChunk.resume_id == r.id)))
+    # Re-embed when chunks are missing vectors or were made by a different embedder (dimension differs).
+    rows = [c for c in rows if not c.embedding or len(c.embedding) != dim * 4]
+    if r.embedded and not rows:
         return True
-    rows = list(db.scalars(select(ResumeChunk).where(ResumeChunk.resume_id == r.id, ResumeChunk.embedding.is_(None))))
     if not rows:
         r.embedded = True
         return True
     try:
-        vecs = gemini.embed([c.text for c in rows], task="RETRIEVAL_DOCUMENT", route="resume.embed")
-    except gemini.AIUnavailable:
+        vecs = llm.embed([c.text for c in rows], task="RETRIEVAL_DOCUMENT", route="resume.embed")
+    except llm.AIUnavailable:
         log.warning("embedding unavailable; resume %s left unembedded", r.id)
         return False
     for c, v in zip(rows, vecs, strict=True):

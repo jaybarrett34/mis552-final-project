@@ -36,7 +36,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 def _me(user: User) -> dict:
     v = viewer_for(user)
-    return {"tier": v.tier, "kind": user.kind, "email": user.email}
+    return {"tier": v.tier, "kind": user.kind, "email": user.email, "role": user.role}
 
 
 def _account_for_email(db: Session, email: str, name: str | None = None) -> User:

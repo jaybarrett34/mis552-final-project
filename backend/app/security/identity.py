@@ -152,6 +152,13 @@ def require_account(viewer: Viewer = Depends(get_viewer)) -> Viewer:
     return viewer
 
 
+def require_staff(viewer: Viewer = Depends(get_viewer)) -> Viewer:
+    """Career center staff only (User.role). Guests and students get 403, not a hint that the route exists."""
+    if not viewer.user or viewer.user.kind != "user" or viewer.user.role != "staff":
+        raise HTTPException(403, "Staff only.")
+    return viewer
+
+
 def require_feature(feature: str):
     """Dependency factory: 401 for guests, 402 when the tier lacks the feature."""
 

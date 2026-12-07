@@ -79,4 +79,4 @@ def _match(q: str, *fields: str) -> bool:
 
 Provider = Callable[[httpx.Client, str], list[NormJob]]
 PROVIDERS: dict[str, Provider] = {}
-SOURCE_LABEL = {"simplify": "Simplify"}
+SOURCE_LABEL = {"simplify": "Simplify", "synthetic": "VFJ synthetic set"}

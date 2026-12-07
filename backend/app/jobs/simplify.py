@@ -11,7 +11,7 @@ import logging
 from datetime import UTC, datetime
 
 import httpx
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import utcnow
@@ -95,28 +95,7 @@ def ensure_fresh(db: Session) -> None:
         sync(db)
 
 
-STOP = {"and", "or", "the", "for", "with", "in", "at", "a", "an", "of", "to", "job", "jobs", "role", "roles", "position", "near"}
-
-
 def search(db: Session, q: str, limit: int = 40) -> list[Job]:
-    """All words must match (title/company/description). If that finds little, fall back to the best
-    partial matches ranked by how many words hit (title hits count double), so searches rarely come back empty."""
-    words = [w for w in q.lower().replace(",", " ").split() if len(w) > 1 and w not in STOP][:6]
-    if not words:
-        return []
-    hit = lambda w: or_(func.lower(Job.title).contains(w), func.lower(Job.company).contains(w),  # noqa: E731
-                        func.lower(Job.description).contains(w))
-    strict = list(db.scalars(select(Job).where(Job.source == "simplify", *[hit(w) for w in words])
-                             .order_by(Job.posted_at.desc().nulls_last()).limit(limit)))
-    if len(strict) >= 10 or len(words) == 1:
-        return strict
-    pool = db.scalars(select(Job).where(Job.source == "simplify", or_(*[hit(w) for w in words]))
-                      .order_by(Job.posted_at.desc().nulls_last()).limit(800))
+    from app.jobs import repository
 
-    def score(j: Job) -> int:
-        t, d = j.title.lower(), f"{j.company} {j.description}".lower()
-        return sum(2 if w in t else 1 if w in d else 0 for w in words)
-
-    seen = {j.id for j in strict}
-    partial = sorted((j for j in pool if j.id not in seen and score(j) >= max(2, len(words) // 2)), key=score, reverse=True)
-    return (strict + partial)[:limit]
+    return repository.search(db, q, ["simplify"], limit=limit)

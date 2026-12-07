@@ -11,6 +11,7 @@ from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.orm import Session
 
 from app import billing
+from app.ai import llm
 from app.ai.gemini import model_health
 from app.ai.keypool import get_pool
 from app.config import get_settings
@@ -46,6 +47,16 @@ def help_chat(body: ChatIn, request: Request, v: Viewer = Depends(require_featur
             yield from kb.answer(db, msgs, uid)
 
     return stream(events())
+
+
+@router.get("/help/tickets")
+def my_tickets(db: Session = Depends(get_db), v: Viewer = Depends(require_account)):
+    """The student's own escalations and their status/resolution (closes the loop on the help panel)."""
+    from app.models import Ticket
+
+    rows = db.scalars(select(Ticket).where(Ticket.user_id == v.user_id).order_by(Ticket.created_at.desc()).limit(20))
+    return [{"id": t.id[:8], "category": t.category, "status": t.status, "summary": t.summary,
+             "resolution": t.resolution if t.status == "resolved" else "", "created_at": t.created_at} for t in rows]
 
 
 # ── billing ──────────────────────────────────────────────────────────────────
@@ -136,6 +147,7 @@ def health(db: Session = Depends(get_db)):
         "env": s.vercel_env,
         "db": {"ok": db_ok, "kind": "postgres" if url.startswith("postgresql") else "sqlite",
                "ephemeral": url.startswith("sqlite:////tmp")},
+        "ai": llm.status(),
         "keys": {p: get_pool(p).status() for p in ("TEXT", "EMBED", "LIVE")},
         "models_cooling": model_health(),
         "team_accounts": _team_status(s),

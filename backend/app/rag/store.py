@@ -22,6 +22,8 @@ def unpack(blob: bytes) -> array:
 
 def cosine(q: Sequence[float], q_norm: float, blob: bytes, norm: float) -> float:
     v = unpack(blob)
+    if len(v) != len(q):  # stored by a different embedder: not comparable
+        return -1.0
     return sum(a * b for a, b in zip(q, v, strict=False)) / (q_norm * norm or 1.0)
 
 

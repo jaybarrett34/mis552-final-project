@@ -1,0 +1,26 @@
+[
+ {
+  "username": "maya",
+  "tier": "pro",
+  "role_family": "data analyst",
+  "resume": "Maya Torres\nB.S. Statistics, University of Arizona, 2027\nEXPERIENCE\nData Intern, Tucson Water District, Summer 2026\n\u2022 Built a SQL + Tableau dashboard tracking 40 pump stations, used weekly by 6 supervisors.\n\u2022 Cleaned 3 years of meter data in Python, cutting report prep from 2 days to 3 hours.\nPROJECTS\n\u2022 A/B test analysis of a campus newsletter (n=2,100); presented results to student government.\nSKILLS\nSQL, Python, Excel, Tableau, statistics, R"
+ },
+ {
+  "username": "dev",
+  "tier": "pro",
+  "role_family": "software engineer",
+  "resume": "Devin Okafor\nB.S. Computer Science, Arizona State University, 2027\nEXPERIENCE\nSoftware Engineering Intern, Copperline Logistics (synthetic), Summer 2026\n\u2022 Built a REST API in Python/FastAPI for shipment tracking serving 15k requests/day.\n\u2022 Added CI tests with pytest, raising coverage from 41% to 78%.\nPROJECTS\n\u2022 Discord bot in TypeScript used by 300 students for study-group matching.\nSKILLS\nPython, TypeScript, Git, Docker, SQL, AWS"
+ },
+ {
+  "username": "lena",
+  "tier": "free",
+  "role_family": "ux research intern",
+  "resume": "Lena Park\nB.A. Psychology, minor in Information Science, 2028\nEXPERIENCE\nResearch Assistant, Cognition Lab, 2025-2026\n\u2022 Ran 24 moderated usability sessions for a campus app redesign.\n\u2022 Designed and fielded a 30-question survey (n=410); summarized findings for the PI.\n\u2022 Coded interview transcripts in Dovetail and presented three themes to the lab.\nACTIVITIES\nPeer mentor, Psychology Student Association (2024-present)\nSKILLS\nuser interviews, survey design, Figma, SPSS, Excel"
+ },
+ {
+  "username": "sam",
+  "tier": "free",
+  "role_family": "business analyst",
+  "resume": "Sam Rivera\nB.S. Business Administration (MIS), 2027\nEXPERIENCE\nOperations Assistant, Campus Rec, 2025-2026\n\u2022 Helped with scheduling for staff and the front desk.\n\u2022 Responsible for Excel reports.\n\u2022 Worked on the equipment checkout process.\nACTIVITIES\nMember, Business Club; volunteer at the campus food pantry\nSKILLS\nExcel, PowerPoint, Word, customer service"
+ }
+]

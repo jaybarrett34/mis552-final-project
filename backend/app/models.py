@@ -5,7 +5,19 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    event,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base, utcnow
@@ -29,6 +41,8 @@ class User(Base):
     name: Mapped[str | None] = mapped_column(String(120))
     tier: Mapped[str] = mapped_column(String(8), default="free")  # free|pro (guest tier derives from kind)
     tier_source: Mapped[str] = mapped_column(String(8), default="none")  # none|stub|stripe|admin
+    role: Mapped[str] = mapped_column(String(8), default="user")  # user|staff
+    origin: Mapped[str] = mapped_column(String(8), default="live")  # live|demo (created during a demo run)
     stripe_customer_id: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, index=True)  # guests only
@@ -254,8 +268,45 @@ class LlmCall(Base):
     user_id: Mapped[str | None] = mapped_column(String(32), index=True)  # not FK: survives user deletion, anonymized
     route: Mapped[str] = mapped_column(String(40))
     model: Mapped[str] = mapped_column(String(60))
+    provider: Mapped[str] = mapped_column(String(16), default="gemini")  # claude|gemini|replay (+rec)
+    mode: Mapped[str] = mapped_column(String(8), default="live", index=True)  # live|demo
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
     input_tokens: Mapped[int] = mapped_column(Integer, default=0)
     output_tokens: Mapped[int] = mapped_column(Integer, default=0)
     ms: Mapped[int] = mapped_column(Integer, default=0)
     ok: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class Ticket(Base):
+    """Help-chat escalation to career center staff. Rules decide IF a conversation escalates; the triage
+    model only ranks it. Resolution is always a human action in the admin panel."""
+
+    __tablename__ = "tickets"
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=_id)
+    user_id: Mapped[str] = _owner()
+    category: Mapped[str] = mapped_column(String(24), index=True)  # crisis|harassment|offer|legal|human|account|stuck|injection
+    rules: Mapped[list[str]] = mapped_column(JSON, default=list)  # rule names that fired
+    urgency: Mapped[int] = mapped_column(Integer, default=2)  # 1-5
+    coaching_need: Mapped[int] = mapped_column(Integer, default=2)  # 1-5
+    priority: Mapped[float] = mapped_column(Float, default=2.0, index=True)  # queue order
+    summary: Mapped[str] = mapped_column(Text, default="")
+    triage_by: Mapped[str] = mapped_column(String(8), default="rules")  # ai|rules
+    transcript: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(12), default="open", index=True)  # open|in_review|resolved
+    resolution: Mapped[str] = mapped_column(Text, default="")
+    resolved_by: Mapped[str | None] = mapped_column(String(40))
+    origin: Mapped[str] = mapped_column(String(8), default="live")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+
+@event.listens_for(User, "before_insert")
+@event.listens_for(Ticket, "before_insert")
+def _tag_origin(_mapper, _conn, target) -> None:
+    """Rows created while the app runs in demo mode are tagged, so reports can separate demo from live."""
+    from app.config import get_settings
+
+    if get_settings().run_mode == "demo":
+        target.origin = "demo"

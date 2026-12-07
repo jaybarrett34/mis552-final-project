@@ -18,7 +18,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.ai import gemini
+from app.ai import llm
 from app.match import keyword as kw
 from app.models import Resume, ResumeChunk
 from app.rag.store import top_k
@@ -76,7 +76,7 @@ def _framing(bullets: list[str]) -> int:
 
 
 def _rewrite(bl: list[tuple[str, str]], reqs: list[Requirement], user_id: str) -> list[BulletFix]:
-    return gemini.generate_json(
+    return llm.generate_json(
         BulletFixes,
         "Score each resume bullet 1-5 for impact and relevance to THIS job, then rewrite every bullet scoring <= 3. "
         "A good rewrite: starts with a strong action verb, names the tools/skills used (only ones the bullet or job "
@@ -93,12 +93,12 @@ def _rewrite(bl: list[tuple[str, str]], reqs: list[Requirement], user_id: str) -
 def run(resume: Resume, chunks: list[ResumeChunk], jd: str, user_id: str) -> Iterator[dict]:
     yield progress("requirements", "Reading the job description", 10)
     try:
-        reqs = gemini.generate_json(
+        reqs = llm.generate_json(
             Requirements,
             f"Extract the skills/qualifications this job asks for (max 15), weighted by importance.\n\nJOB:\n{jd}",
             system=SYSTEM, route="match.requirements", user_id=user_id, tier="fast",
         ).requirements
-    except gemini.AIUnavailable:
+    except llm.AIUnavailable:
         yield {"type": "notice", "message": "AI is busy right now — showing a keyword match instead."}
         yield {"type": "result", **kw.keyword_report(resume.text, jd)}
         return
@@ -108,10 +108,10 @@ def run(resume: Resume, chunks: list[ResumeChunk], jd: str, user_id: str) -> Ite
     pool = [c for c in chunks if c.embedding]
     evidence: list[tuple[Requirement, list[ResumeChunk]]] = []
     try:
-        qvecs = gemini.embed([f"Experience with {r.term}" for r in reqs], task="RETRIEVAL_QUERY", route="match.query")
+        qvecs = llm.embed([f"Experience with {r.term}" for r in reqs], task="RETRIEVAL_QUERY", route="match.query")
         for r, q in zip(reqs, qvecs, strict=True):
-            evidence.append((r, [c for _, c in top_k(q, pool, k=3, min_score=0.25)]))
-    except gemini.AIUnavailable:  # retrieval down → lexical evidence
+            evidence.append((r, [c for _, c in top_k(q, pool, k=3, min_score=llm.embedder().min_score)]))
+    except llm.AIUnavailable:  # retrieval down → lexical evidence
         for r in reqs:
             evidence.append((r, [c for c in chunks if kw.find(r.term, c.text)][:3]))
 
@@ -132,14 +132,14 @@ def run(resume: Resume, chunks: list[ResumeChunk], jd: str, user_id: str) -> Ite
         blocks.append(f"[{i}] {r.term} (required={r.required}) evidence={ids}")
     ev_text = "\n".join(f"#{i}: ({c.section}) {c.text[:400]}" for i, c in enumerate(snippets))
     try:
-        judged = gemini.generate_json(
+        judged = llm.generate_json(
             Judgements,
             "For each requirement decide: have (explicitly shown), implied (strongly suggested but not named), "
             "or missing. Use ONLY the evidence snippets listed for it.\n\n"
             "REQUIREMENTS:\n" + "\n".join(blocks) + f"\n\nEVIDENCE SNIPPETS:\n{ev_text or '(none)'}",
             system=SYSTEM, route="match.judge", user_id=user_id,
         ).items
-    except gemini.AIUnavailable:
+    except llm.AIUnavailable:
         pool_ex.shutdown(wait=False, cancel_futures=True)
         yield {"type": "notice", "message": "AI is busy right now — showing a keyword match instead."}
         yield {"type": "result", **kw.keyword_report(resume.text, jd)}

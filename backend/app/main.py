@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import auth, interview, jobs, me, misc, resume
+from app.routers import admin, auth, interview, jobs, me, misc, resume
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
 log = logging.getLogger("vfj")
@@ -82,7 +82,7 @@ def create_app() -> FastAPI:
         log.exception("unhandled error on %s", request.url.path)
         return JSONResponse({"detail": "Something went wrong. Please try again."}, 500)
 
-    for r in (auth.router, me.router, resume.router, jobs.router, interview.router, misc.router):
+    for r in (auth.router, me.router, resume.router, jobs.router, interview.router, misc.router, admin.router):
         app.include_router(r)
 
     if s.is_dev:  # local dev: serve the front end (web/) on the same origin as /api, like Vercel does

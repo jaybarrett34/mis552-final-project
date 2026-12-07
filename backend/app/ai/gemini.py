@@ -1,4 +1,4 @@
-"""Thin Gemini layer: structured JSON, text, streaming, embeddings, a tool loop, Live tokens.
+"""Gemini provider (and the voice Live tokens): structured JSON, text, streaming, embeddings, a tool loop, Live tokens.
 
 Every call goes through the key pool (TEXT / EMBED / LIVE), falls back to a secondary model on
 404/5xx, logs token usage, and raises AIUnavailable when nothing works so callers can degrade.
@@ -9,7 +9,6 @@ from __future__ import annotations
 import logging
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, TypeVar
 
@@ -17,6 +16,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel
 
+from app.ai.base import AgentResult, AIUnavailable, Call, Embedder, LLMProvider, Tool, log_usage, run_tool
 from app.ai.keypool import NoHealthyKeyError, get_pool, status_of
 from app.config import get_settings
 
@@ -24,10 +24,6 @@ log = logging.getLogger("vfj.ai")
 M = TypeVar("M", bound=BaseModel)
 
 _clients: dict[tuple[str, str], genai.Client] = {}
-
-
-class AIUnavailable(RuntimeError):
-    """No model could serve the request (quota, outage, misconfig). Callers should degrade."""
 
 
 def _client(key: str, api_version: str = "v1beta") -> genai.Client:
@@ -44,26 +40,10 @@ def _client(key: str, api_version: str = "v1beta") -> genai.Client:
 
 
 def _log_usage(route: str, model: str, resp: Any, t0: float, ok: bool, user_id: str | None) -> None:
-    try:
-        from app.db import session_scope
-        from app.models import LlmCall
-
-        um = getattr(resp, "usage_metadata", None)
-        with session_scope() as db:
-            db.add(
-                LlmCall(
-                    user_id=user_id,
-                    route=route,
-                    model=model,
-                    input_tokens=getattr(um, "prompt_token_count", 0) or 0,
-                    output_tokens=(getattr(um, "candidates_token_count", 0) or 0)
-                    + (getattr(um, "thoughts_token_count", 0) or 0),
-                    ms=int((time.perf_counter() - t0) * 1000),
-                    ok=ok,
-                )
-            )
-    except Exception:  # usage logging must never break a request
-        log.debug("usage log failed", exc_info=True)
+    um = getattr(resp, "usage_metadata", None)
+    log_usage(provider="gemini", route=route, model=model, t0=t0, ok=ok, user_id=user_id,
+              input_tokens=getattr(um, "prompt_token_count", 0) or 0,
+              output_tokens=(getattr(um, "candidates_token_count", 0) or 0) + (getattr(um, "thoughts_token_count", 0) or 0))
 
 
 # Model circuit breaker: an overloaded model (503/504) is skipped for a while instead of costing
@@ -191,20 +171,6 @@ def embed(texts: list[str], *, task: str = "RETRIEVAL_DOCUMENT", route: str = "e
 # ── tool-calling agent loop ──────────────────────────────────────────────────
 
 
-@dataclass
-class Tool:
-    name: str
-    description: str
-    parameters: dict[str, Any]  # JSON schema
-    fn: Callable[..., Any]
-
-
-@dataclass
-class AgentResult:
-    final: dict[str, Any] | None
-    trace: list[dict[str, Any]]
-
-
 def run_agent(
     *, system: str, prompt: str, tools: list[Tool], final_tool: str, route: str,
     user_id: str | None = None, max_steps: int = 8, tier: str = "text",
@@ -245,11 +211,7 @@ def run_agent(
             if call.name == final_tool:
                 trace.append({"step": step, "tool": call.name})
                 return AgentResult(final=args, trace=trace)
-            tool = by_name.get(call.name)
-            try:
-                result = tool.fn(**args) if tool else {"error": f"unknown tool {call.name}"}
-            except Exception as e:  # tool errors go back to the model, not the user
-                result = {"error": str(e)[:300]}
+            result = run_tool(by_name, call.name, args)
             trace.append({"step": step, "tool": call.name, "args": args, "result_preview": str(result)[:200]})
             replies.append(types.Part.from_function_response(name=call.name, response={"result": result}))
         contents.append(types.Content(role="user", parts=replies))
@@ -306,3 +268,38 @@ def mint_live_token(*, system_prompt: str, voice: str | None = None) -> dict[str
             last = e
             log.warning("Live session setup failed for model %s (HTTP %s)", model, status_of(e))  # no secrets logged
     raise AIUnavailable("Could not mint a Live token") from last
+
+
+# ── provider adapters (used by app.ai.llm) ───────────────────────────────────
+
+
+class GeminiProvider(LLMProvider):
+    name = "gemini"
+
+    def available(self) -> bool:
+        return bool(get_settings().keys_for("TEXT"))
+
+    def generate_json(self, schema, call: Call):
+        return generate_json(schema, call.prompt, system=call.system, route=call.route, user_id=call.user_id,
+                             max_tokens=call.max_tokens, temperature=call.temperature, tier=call.tier)
+
+    def generate_text(self, call: Call) -> str:
+        return generate_text(call.prompt, system=call.system, route=call.route, user_id=call.user_id,
+                             max_tokens=call.max_tokens, temperature=call.temperature, tier=call.tier)
+
+    def stream_text(self, call: Call):
+        yield from stream_text(call.prompt, system=call.system, route=call.route, user_id=call.user_id,
+                               max_tokens=call.max_tokens, temperature=call.temperature, tier=call.tier)
+
+    def run_agent(self, call: Call, tools: list[Tool], final_tool: str, max_steps: int) -> AgentResult:
+        return run_agent(system=call.system or "", prompt=call.prompt, tools=tools, final_tool=final_tool,
+                         route=call.route, user_id=call.user_id, max_steps=max_steps, tier=call.tier)
+
+
+class GeminiEmbedder(Embedder):
+    def __init__(self) -> None:
+        self.dim = get_settings().gemini_embed_dim
+        self.id = f"gemini-{self.dim}"
+
+    def embed(self, texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
+        return embed(texts, task=task)

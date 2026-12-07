@@ -1,6 +1,6 @@
 # VFJ: AI career coach for college students
 
-MIS 556 group project. A web app that helps students find roles, fix their resume against a specific posting,
+MIS 552 final project. A web app that helps students find roles, fix their resume against a specific posting,
 and rehearse interviews with a voice AI interviewer. Domain idea: `ihatelinkedinandindeed.fyi`.
 
 | Part | What it is |
@@ -27,6 +27,22 @@ open http://localhost:8000          # dev serves web/ and /api from one origin
 Seeded accounts: `demo` / `123` (Pro) and `free` / `123` (Free).
 
 Tests: `cd backend && uv run pytest -q`. They run offline: AI and job sources are stubbed, Stripe webhooks are signed locally.
+
+## AI providers, demo mode, staff console
+- **One AI facade** (`backend/app/ai/llm.py`). Features never call a vendor directly. `LLM_PROVIDER` picks Claude CLI (`claude -p`, your signed-in Claude account), Gemini (key pool), or Replay (recorded runs, no key). Voice interviews always use Gemini Live.
+- **Safeguards on every call** (`backend/app/governance/safeguards.py`): PII redaction before any provider sees text, a prompt-injection screen, and `<data>` delimiters with an instruction hierarchy.
+- **Jobs**: sources only ingest into the `jobs` table, which is the single source of truth (`backend/app/jobs/sources.py`, `repository.py`). AI search uses two agents: a scout with a `search_jobs` tool, then a ranker with `search_resume_evidence`.
+- **Help escalation** (`backend/app/help/escalation.py`): rules decide whether a chat escalates, a triage model ranks the case (it can't drop below the rule floor), and tickets go to a staff queue. A crisis message gets a fixed safety reply with no model involved.
+- **Staff console** at `/admin.html` (role `staff`): escalation queue, ticket review and resolution (needs a written note), account usage, AI usage and cost by provider, daily reports. Every view filters live vs demo.
+
+Demo mode (separate DB, synthetic data, every row and AI call tagged `demo`):
+```bash
+cd backend
+uv run python scripts/demo.py                         # cached: replays recorded runs, no key (TA grading)
+uv run python scripts/demo.py --provider claude       # live on your Claude login
+uv run python scripts/demo.py --provider claude --record --reset   # live + refresh recordings
+```
+Students `maya`, `dev`, `lena`, `sam` and staff `staff`, all with password `123`, exist in the demo DB only. Regenerate synthetic data with `uv run python scripts/make_synthetic.py`.
 
 ## Billing
 `BILLING_PROVIDER` controls checkout:

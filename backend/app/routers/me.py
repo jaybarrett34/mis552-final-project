@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.ai import gemini
+from app.ai import llm
 from app.config import get_settings
 from app.db import get_db
 from app.interview.service import summary as interview_summary
@@ -43,7 +43,7 @@ def me(db: Session = Depends(get_db), v: Viewer = Depends(get_viewer)):
     p = _active_profile(db, v.user_id)
     u = v.user
     return {
-        "tier": v.tier, "kind": v.kind, "features": sorted(v.features),
+        "tier": v.tier, "kind": v.kind, "features": sorted(v.features), "role": v.user.role if v.user else "user",
         "email": u.email if u else None, "name": u.name if u else None,
         "createdAt": u.created_at if u and u.kind == "user" else None,
         "sharedDemo": bool(u and u.username in get_settings().managed_usernames()),  # managed accounts: no self-service password/plan
@@ -123,7 +123,7 @@ def suggested_profiles(db: Session = Depends(get_db), v: Viewer = Depends(requir
     key = f"{v.user_id}:{c.sha}"
     if key not in _suggest_cache:
         try:
-            s = gemini.generate_json(
+            s = llm.generate_json(
                 Suggestions,
                 "Suggest 3-4 distinct entry-level career directions (target profiles) this student is credibly "
                 f"qualified for, based ONLY on their CV. Avoid duplicating: {', '.join(have) or 'none'}.\n\nCV:\n{c.text[:5000]}",
@@ -131,7 +131,7 @@ def suggested_profiles(db: Session = Depends(get_db), v: Viewer = Depends(requir
                 route="profiles.suggest", user_id=v.user_id, tier="fast",
             )
             _suggest_cache[key] = [i.model_dump() for i in s.items]
-        except gemini.AIUnavailable:
+        except llm.AIUnavailable:
             return {"items": [], "reason": "The AI is busy right now. Try again in a minute."}
     items = [i for i in _suggest_cache[key] if i["label"].lower() not in have]
     return {"items": items, "reason": ""}
@@ -247,7 +247,7 @@ def coach_summary(db: Session = Depends(get_db), v: Viewer = Depends(require_acc
     key = f"{v.user_id}:{hash(tuple(facts))}"
     if key not in _summary_cache:
         try:
-            s = gemini.generate_json(
+            s = llm.generate_json(
                 CoachSummary,
                 "You are a blunt, encouraging career coach for a college student. Using ONLY these facts, say where "
                 "they stand and give up to 3 specific next steps that connect their resume gaps, interview weaknesses "
@@ -256,7 +256,7 @@ def coach_summary(db: Session = Depends(get_db), v: Viewer = Depends(require_acc
                 user_id=v.user_id, tier="fast",
             )
             _summary_cache[key] = s.model_dump()
-        except gemini.AIUnavailable:
+        except llm.AIUnavailable:
             return {"headline": "The AI coach is busy — your full report is below.", "steps": []}
     return _summary_cache[key]
 

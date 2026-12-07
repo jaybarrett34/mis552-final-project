@@ -44,8 +44,33 @@ def init_db() -> None:
         from app import models  # noqa: F401 - registers tables
 
         Base.metadata.create_all(engine)
+        _add_missing_columns()
         _seed_accounts()
         _ready = True
+
+
+def _add_missing_columns() -> None:
+    """create_all never alters existing tables; add new nullable/defaulted columns so old local DBs keep working."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            if not insp.has_table(table.name):
+                continue
+            have = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name in have:
+                    continue
+                default = col.default.arg if col.default is not None and not callable(col.default.arg) else None
+                ddl = f'ALTER TABLE {table.name} ADD COLUMN {col.name} {col.type.compile(engine.dialect)}'
+                if isinstance(default, bool):
+                    ddl += f" DEFAULT {'TRUE' if default else 'FALSE'}"
+                elif isinstance(default, int | float):
+                    ddl += f" DEFAULT {default}"
+                elif isinstance(default, str):
+                    ddl += f" DEFAULT '{default}'"
+                conn.execute(text(ddl))
 
 
 def _seed_accounts() -> None:
@@ -55,18 +80,20 @@ def _seed_accounts() -> None:
     from app.models import User
     from app.security.passwords import hash_password
 
-    spec = [x.split(":") for x in get_settings().seed_accounts.split(",") if x.count(":") == 2]
+    spec = [(x.split(":") + ["user"])[:4] for x in get_settings().seed_accounts.split(",") if x.count(":") in (2, 3)]
     with SessionLocal() as db:  # always runs: team accounts sync even when the shared seeds are turned off
-        for username, password, tier in spec:
+        for username, password, tier, role in spec:
             existing = db.scalar(select(User).where(User.username == username))
             if existing:  # shared demo accounts are pinned to their plan on every start
+                existing.role = "staff" if role == "staff" else "user"
                 existing.tier = "pro" if tier == "pro" else "free"
                 existing.tier_source = "admin" if tier == "pro" else "none"
                 continue
             if not existing:
                 pro = tier == "pro"
                 u = User(kind="user", username=username, name=username, password_hash=hash_password(password),
-                         tier="pro" if pro else "free", tier_source="admin" if pro else "none")
+                         tier="pro" if pro else "free", tier_source="admin" if pro else "none",
+                         role="staff" if role == "staff" else "user", origin=get_settings().run_mode)
                 db.add(u)
                 db.flush()
                 _seed_resume(db, u.id)

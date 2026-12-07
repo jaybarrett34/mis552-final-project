@@ -93,17 +93,9 @@ def search(db: Session, q: str) -> tuple[list[Job], list[str]]:
             except Exception as e:  # one source down never fails the search
                 log.warning("provider %s failed: %s", name, type(e).__name__)
 
-    # Student-focused index (SimplifyJobs GitHub lists), searched locally.
-    try:
-        from app.jobs import simplify
-
-        simplify.ensure_fresh(db)
-        local = simplify.search(db, q)
-        if local:
-            ok.append("simplify")
-    except Exception as e:
-        log.warning("simplify index failed: %s", type(e).__name__)
-        local = []
+    # Ingest-on-demand sources (synthetic corpus, SimplifyJobs lists) → then search the jobs table itself.
+    local = search_index(db, q)
+    ok.extend(sorted({j.source for j in local}))
 
     words = [w for w in re.findall(r"[a-z0-9+#]+", q.lower()) if len(w) > 2 and w not in STOP]
     if words:  # loose upstream search (e.g. Remotive) → require a query word in the title
@@ -123,10 +115,28 @@ def search(db: Session, q: str) -> tuple[list[Job], list[str]]:
     return [j for j in (db.get(Job, i) for i in ids) if j], ok
 
 
+def search_index(db: Session, q: str, limit: int = 40, job_type: str = "", remote: bool | None = None) -> list[Job]:
+    """The jobs table is the source of truth: refresh the active sources, then search it. The scout agent's
+    search_jobs tool calls this too, so the agent and the Jobs screen see the same postings."""
+    from app.jobs import repository, sources
+
+    names = []
+    for src in sources.active():
+        try:
+            src.ensure(db)
+            names.append(src.name)
+        except Exception as e:  # one source down never fails the search
+            log.warning("job source %s failed: %s", src.name, type(e).__name__)
+    return repository.search(db, q, names, limit=limit, job_type=job_type, remote=remote)
+
+
 def recent(db: Session, n: int = 8) -> list[Job]:
     """Most recently posted cached jobs (landing feed). Warms the cache with one real search if empty."""
-    rows = list(db.scalars(select(Job).order_by(Job.posted_at.desc().nulls_last()).limit(n)))
+    from app.config import get_settings
+
+    live = select(Job).where(Job.source.in_(get_settings().sources)).order_by(Job.posted_at.desc().nulls_last()).limit(n)
+    rows = list(db.scalars(live))
     if len(rows) < n:
         search(db, "internship")
-        rows = list(db.scalars(select(Job).order_by(Job.posted_at.desc().nulls_last()).limit(n)))
+        rows = list(db.scalars(live))
     return rows

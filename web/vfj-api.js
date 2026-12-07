@@ -106,7 +106,9 @@ Python, R, SQL, Excel, survey design, statistics, Figma`;
     lastSearch: async () => { const r = await get('/api/jobs/last'); return r && { q: r.q, sources: r.sources || [], jobs: r.jobs.map(j => Object.assign(job(j), j.fit ? { fit: j.fit, reason: j.reason, matched: j.matched, gaps: j.gaps, ranked: true } : {})) }; },
     latestReport: () => get('/api/resume/reports/latest'),
 
-    help: (messages, onDelta) => sse('/api/help/chat', { messages }, ev => { if (ev.type === 'delta') onDelta(ev.text); }),
+    // onEvent gets the non-text events: guard (safety badge), sources, escalation (ticket opened for staff).
+    help: (messages, onDelta, onEvent) => sse('/api/help/chat', { messages }, ev => { if (ev.type === 'delta') onDelta(ev.text); else if (onEvent) onEvent(ev); }),
+    myTickets: () => get('/api/help/tickets'),
 
     interviewSession: body => post('/api/interview/sessions', body),
     interviewComplete: id => post('/api/interview/sessions/' + id + '/complete'),

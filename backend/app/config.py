@@ -78,6 +78,22 @@ class Settings(BaseSettings):
     gemini_model_live: str = "gemini-3.8-live"
     gemini_model_live_fallback: str = "gemini-2.5-flash-native-audio-latest"
 
+    # AI provider (see app/ai/llm.py). Voice always uses Gemini Live keys.
+    llm_provider: str = "auto"  # auto|claude|gemini|replay
+    embed_provider: str = "auto"  # auto|local|gemini
+    llm_record: bool = False  # save every live result for cached demo mode
+    agent_max_steps: int = 12  # hard cap on every agent loop
+    claude_bin: str = "claude"
+    claude_model_text: str = "sonnet"
+    claude_model_fast: str = "haiku"
+    claude_timeout_s: int = 120
+    claude_max_concurrency: int = 4
+    claude_use_api_key: bool = False  # False: drop ANTHROPIC_API_KEY so runs bill to the signed-in Claude account
+
+    # Run mode: "demo" is set by scripts/demo.py; usage, accounts and tickets made then are tagged demo
+    run_mode: str = Field("live", validation_alias=AliasChoices("VFJ_RUN_MODE", "RUN_MODE"))
+    job_sources: str = "simplify"  # comma-separated: simplify, synthetic (demo uses synthetic only)
+
     # Data
     database_url: str = ""
     # Vercel Marketplace (Upstash) injects KV_REST_API_*; a manual Upstash setup uses UPSTASH_REDIS_REST_*.
@@ -88,7 +104,8 @@ class Settings(BaseSettings):
     auth_google_id: str = ""
     auth_google_secret: str = ""
     # Stub "database" of accounts, created on startup: username:password:tier, comma-separated.
-    seed_accounts: str = "free:123:free,demo:123:pro"
+    # username:password:tier[:role], role = user|staff (staff sees the admin panel)
+    seed_accounts: str = "free:123:free,demo:123:pro,staff:123:pro:staff"
     session_days: int = 30
     guest_days: int = 14
 
@@ -125,6 +142,10 @@ class Settings(BaseSettings):
         return self
 
     # ── derived ──
+    @property
+    def sources(self) -> list[str]:
+        return _split(self.job_sources) or ["synthetic"]
+
     @property
     def payments_disabled(self) -> bool:
         return self.billing_provider == "disabled"
@@ -167,7 +188,7 @@ class Settings(BaseSettings):
 
     def managed_usernames(self) -> set[str]:
         """Accounts whose plan/password are managed server-side (shared seeds + team)."""
-        names = {x.split(":")[0] for x in self.seed_accounts.split(",") if x.count(":") == 2}
+        names = {x.split(":")[0] for x in self.seed_accounts.split(",") if x.count(":") in (2, 3)}
         return names | {u for u, _, _ in parse_team_accounts(self.team_accounts)[0]}
 
     def keys_for(self, purpose: str) -> list[str]:

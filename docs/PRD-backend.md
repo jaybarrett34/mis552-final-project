@@ -2,7 +2,7 @@
 
 ## Overview
 **What:** A production-shaped backend for every `TODO(backend)` seam in `prototype/VFJ.dc.html`. It covers identity and tiers, resume RAG, a job-search agent, the voice and text mock interview, debrief, help chat, billing, privacy, and ops. It is deployed on Vercel at a Cloudflare-registered domain.
-**Why:** MIS 556 grades RAG, agents, AI-assisted coding, practicality and completeness. The site must be live and accept uploaded or entered documents (due 2026-11-05).
+**Why:** The course rubric grades RAG, agents, AI-assisted coding, practicality and completeness. The site must be live and accept uploaded or entered documents.
 **Scope:** Large. It is built in phases (see "Build order") so that every phase can be deployed.
 
 ---
@@ -301,5 +301,4 @@ Live payments · mobile apps · recruiter/employer side · scraping LinkedIn/Ind
 - [ ] Are the 3 Gemini keys in 3 separate GCP projects?
 - [ ] Domain name chosen? (needed for Auth.js callback URLs, Resend DNS, Stripe URLs)
 - [ ] OK with Neon + Upstash via the Vercel Marketplace (free)?
-- [ ] Repo location: `556/vfj-app` alongside the handoff?
 - [ ] Which of the 26 competition screenshots survive the anonymization review?
