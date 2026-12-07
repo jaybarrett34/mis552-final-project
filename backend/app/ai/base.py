@@ -6,6 +6,7 @@ Adding a provider = subclass LLMProvider, implement the four calls, register it 
 from __future__ import annotations
 
 import logging
+import threading
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Iterator
@@ -80,7 +81,6 @@ class LLMProvider(ABC):
 class Embedder(ABC):
     id: str = "base"
     dim: int = 0
-    min_score: float = 0.25  # cosine below this = "not relevant evidence"; scales differ per embedder
 
     @abstractmethod
     def embed(self, texts: list[str], task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]: ...
@@ -97,19 +97,61 @@ def run_tool(tools: dict[str, Tool], name: str, args: dict[str, Any]) -> Any:
         return {"error": str(e)[:300]}
 
 
+class UsageLedger:
+    """Every provider logs through here so the admin panel sees one consistent ledger (tagged live vs demo).
+
+    Rows are queued and written by a background thread: an AI call often happens inside a request that holds the
+    SQLite write lock, so writing inline would fail (and used to drop the row silently)."""
+
+    MAX_PENDING = 5000
+
+    def __init__(self) -> None:
+        self._rows: list[dict[str, Any]] = []
+        self._lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+
+    def add(self, **row: Any) -> None:
+        with self._lock:
+            if len(self._rows) < self.MAX_PENDING:
+                self._rows.append(row)
+            if self._thread is None or not self._thread.is_alive():
+                self._thread = threading.Thread(target=self._loop, name="usage-ledger", daemon=True)
+                self._thread.start()
+
+    def _loop(self) -> None:
+        while True:
+            time.sleep(1.0)
+            self.flush()
+
+    def flush(self) -> int:
+        """Write pending rows; on failure keep them for the next try. Returns rows written."""
+        with self._lock:
+            rows, self._rows = self._rows, []
+        if not rows:
+            return 0
+        try:
+            from app.db import session_scope
+            from app.models import LlmCall
+
+            with session_scope() as db:
+                db.add_all(LlmCall(**r) for r in rows)
+            return len(rows)
+        except Exception:  # never break a request; retry next tick
+            log.debug("usage flush failed; will retry", exc_info=True)
+            with self._lock:
+                self._rows = (rows + self._rows)[: self.MAX_PENDING]
+            return 0
+
+
+LEDGER = UsageLedger()
+
+
 def log_usage(*, provider: str, route: str, model: str, input_tokens: int = 0, output_tokens: int = 0,
               t0: float | None = None, ok: bool = True, user_id: str | None = None, cost_usd: float = 0.0) -> None:
-    """Every provider logs through here so the admin panel sees one consistent ledger (tagged live vs demo)."""
-    try:
-        from app.config import get_settings
-        from app.db import session_scope
-        from app.models import LlmCall
+    from app.config import get_settings
+    from app.db import utcnow
 
-        with session_scope() as db:
-            db.add(LlmCall(
-                user_id=user_id, route=route[:40], model=model[:60], provider=provider[:16],
-                mode=get_settings().run_mode, input_tokens=input_tokens or 0, output_tokens=output_tokens or 0,
-                ms=int((time.perf_counter() - t0) * 1000) if t0 else 0, ok=ok, cost_usd=cost_usd or 0.0,
-            ))
-    except Exception:  # usage logging must never break a request
-        log.debug("usage log failed", exc_info=True)
+    LEDGER.add(user_id=user_id, route=route[:40], model=model[:60], provider=provider[:16],
+               mode=get_settings().run_mode, input_tokens=input_tokens or 0, output_tokens=output_tokens or 0,
+               ms=int((time.perf_counter() - t0) * 1000) if t0 else 0, ok=ok, cost_usd=cost_usd or 0.0,
+               created_at=utcnow())

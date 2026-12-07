@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.ai import gemini
 from app.db import get_db
+from app.governance import safeguards
 from app.interview import service as iv
 from app.interview.persona import PRESETS, RUBRIC, Persona
 from app.models import InterviewScore, InterviewSession, Job
@@ -71,7 +72,7 @@ def live_token(sid: str, request: Request, db: Session = Depends(get_db), v: Vie
     if _over_time(s):
         raise HTTPException(409, "Time's up: interviews are capped at 10 minutes.")
     try:
-        tok = gemini.mint_live_token(system_prompt=s.system_prompt)
+        tok = gemini.mint_live_token(system_prompt=safeguards.redact(s.system_prompt).text)  # PII never leaves for voice either
     except gemini.AIUnavailable as e:
         raise HTTPException(503, "Voice is busy right now — switch to a text interview.") from e
     s.status = "live"

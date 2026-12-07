@@ -13,6 +13,7 @@ from sqlalchemy import Integer, case, cast, func, select
 from sqlalchemy.orm import Session
 
 from app.ai import llm
+from app.ai.base import LEDGER
 from app.db import get_db, utcnow
 from app.models import InterviewSession, JobRanking, LlmCall, MatchReport, Ticket, User
 from app.security.identity import Viewer, require_staff
@@ -42,6 +43,7 @@ def _ticket(t: Ticket, username: str | None, full: bool = False) -> dict:
 @router.get("/overview")
 def overview(days: int = Query(7, ge=1, le=90), mode: Mode = "all", db: Session = Depends(get_db),
              v: Viewer = Depends(require_staff)):
+    LEDGER.flush()  # include calls still queued for the ledger
     since = _since(days)
     calls = _mode(select(LlmCall.provider, LlmCall.route, func.count(), func.sum(LlmCall.input_tokens),
                          func.sum(LlmCall.output_tokens), func.avg(LlmCall.ms),
@@ -69,6 +71,7 @@ def overview(days: int = Query(7, ge=1, le=90), mode: Mode = "all", db: Session 
 @router.get("/accounts")
 def accounts(days: int = Query(30, ge=1, le=365), mode: Mode = "all", db: Session = Depends(get_db),
              v: Viewer = Depends(require_staff)):
+    LEDGER.flush()  # include calls still queued for the ledger
     since = _since(days)
     usage = (select(LlmCall.user_id, func.count().label("calls"),
                     func.sum(LlmCall.input_tokens + LlmCall.output_tokens).label("tokens"),
@@ -130,6 +133,7 @@ def update_ticket(tid: str, body: TicketUpdate, db: Session = Depends(get_db), v
 @router.get("/reports")
 def reports(days: int = Query(14, ge=1, le=90), mode: Mode = "all", db: Session = Depends(get_db),
             v: Viewer = Depends(require_staff)):
+    LEDGER.flush()  # include calls still queued for the ledger
     """Daily AI usage series + ticket resolution stats (the monitoring view)."""
     since = _since(days)
     day = func.date(LlmCall.created_at)

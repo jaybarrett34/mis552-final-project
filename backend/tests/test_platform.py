@@ -139,11 +139,12 @@ def test_record_then_replay_without_a_key(tmp_path, fake_llm):
 def test_usage_ledger_tags_provider_and_mode(client, fake_llm):
     from sqlalchemy import select
 
-    from app.ai.base import log_usage
+    from app.ai.base import LEDGER, log_usage
     from app.db import session_scope
     from app.models import LlmCall
 
     log_usage(provider="claude", route="t.ledger", model="haiku", input_tokens=7, cost_usd=0.002)
+    assert LEDGER.flush() >= 1
     with session_scope() as db:
         row = db.scalar(select(LlmCall).where(LlmCall.route == "t.ledger"))
         assert (row.provider, row.mode, row.input_tokens) == ("claude", "live", 7)
