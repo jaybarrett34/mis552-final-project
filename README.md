@@ -38,9 +38,9 @@ Tests: `cd backend && uv run pytest -q`. They run offline: AI and job sources ar
 Demo mode (separate DB, synthetic data, every row and AI call tagged `demo`):
 ```bash
 cd backend
-uv run python scripts/demo.py                         # cached: replays recorded runs, no key (TA grading)
-uv run python scripts/demo.py --provider claude       # live on your Claude login
-uv run python scripts/demo.py --provider claude --record --reset   # live + refresh recordings
+uv run python scripts/demo.py                         # Claude login if installed (runs recorded), else cached replay
+uv run python scripts/demo.py --provider replay       # cached only, no key (TA grading)
+uv run python scripts/demo.py --reset            # fresh demo DB, live on Claude if installed, recorded
 ```
 Students `maya`, `dev`, `lena`, `sam` and staff `staff`, all with password `123`, exist in the demo DB only. Regenerate synthetic data with `uv run python scripts/make_synthetic.py`.
 
