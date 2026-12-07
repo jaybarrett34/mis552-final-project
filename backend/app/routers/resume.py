@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db, session_scope
+from app.governance import safeguards
 from app.match import ai as match_ai
 from app.match import keyword as kw
 from app.models import Job, MatchReport, Resume
@@ -125,6 +126,7 @@ def match(body: MatchIn, request: Request, v: Viewer = Depends(require_user), db
     chunks = cv.load(db, v.user_id, embed=use_ai).chunks if use_ai else resumes.chunks_of(db, r)
     db.commit()  # the stream runs after this request's session closes
     uid, rid, job_id, pid = v.user_id, r.id, body.job_id, active_profile_id(db, v.user_id)
+    privacy = safeguards.redact(r.text).redactions  # what every AI step strips from this resume (app/ai/llm.py)
 
     def events() -> Iterator[dict]:
         if trimmed:
@@ -136,12 +138,14 @@ def match(body: MatchIn, request: Request, v: Viewer = Depends(require_user), db
         for ev in source:
             if ev["type"] == "result":
                 report = {k: val for k, val in ev.items() if k != "type"}
+                if use_ai and privacy:
+                    report["privacy"] = {"redacted": privacy, "note": f"Removed {safeguards.describe(privacy)} before AI review."}
                 with session_scope() as db2:
                     row = MatchReport(user_id=uid, profile_id=pid, resume_id=rid, job_id=job_id, jd_text=jd, mode=report["mode"],
                                       match_pct=report["matchPct"], report=report)
                     db2.add(row)
                     db2.flush()
-                    ev = {**ev, "reportId": row.id}
+                    ev = {"type": "result", **report, "reportId": row.id}  # includes the privacy note
             yield ev
 
     return stream(events())

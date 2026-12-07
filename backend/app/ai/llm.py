@@ -131,9 +131,17 @@ def stream_text(prompt: str, *, system: str | None = None, route: str, user_id: 
 
 def run_agent(*, system: str, prompt: str, tools: list[Tool], final_tool: str, route: str,
               user_id: str | None = None, max_steps: int = 8, tier: str = "text") -> AgentResult:
+    from app.ai.base import TRACES
+    from app.db import utcnow
+
     max_steps = min(max_steps, get_settings().agent_max_steps)  # global hard cap on every loop
-    return provider().run_agent(_call("agent", prompt, route=route, system=system, user_id=user_id, tier=tier,
-                                      max_tokens=8192, temperature=0.2), tools, final_tool, max_steps)
+    p = provider()
+    res = p.run_agent(_call("agent", prompt, route=route, system=system, user_id=user_id, tier=tier,
+                            max_tokens=8192, temperature=0.2), tools, final_tool, max_steps)
+    # Every run is kept for the grader view: which tools the agent called, with what, and what came back.
+    TRACES.add(user_id=user_id, route=route[:40], provider=p.name[:16], mode=get_settings().run_mode,
+               max_steps=max_steps, steps=res.trace, final=res.final, ok=res.final is not None, created_at=utcnow())
+    return res
 
 
 def embed(texts: list[str], *, task: str = "RETRIEVAL_DOCUMENT", route: str = "embed") -> list[list[float]]:

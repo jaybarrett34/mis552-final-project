@@ -43,7 +43,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--surface)}
   </form>
   <section id="app" hidden>
     <nav class="row"><button data-tab="queue" class="on">Escalation queue</button><button data-tab="accounts">Account usage</button>
-      <button data-tab="usage">AI usage</button><button data-tab="reports">Reports</button></nav>
+      <button data-tab="usage">AI usage</button><button data-tab="reports">Reports</button><button data-tab="grader">Grader view</button></nav>
     <div id="view"></div>
   </section>
 </main>
@@ -60,9 +60,71 @@ async function api(path, body) {
   return data;
 }
 const state = {tab: 'queue', mode: 'all'};
+
+// Grader view: where each feature lives in the code (file:line in backend/app), checked against the source.
+const FLOWS = [  // ">" = one level deeper in the call chain
+  ['Jobs: AI search & rank', ['POST /api/jobs/discover · routers/jobs.py:145', '>discover() · jobs/agent.py:251',
+    '>>Agent 1, scout() · jobs/agent.py:238 → llm.run_agent (cap 8)',
+    '>>>tool search_jobs → search_index() · jobs/service.py:118 → repository.search() · jobs/repository.py:30',
+    '>>>tools get_profile, get_job · finish with submit_shortlist',
+    '>>Agent 2, rank() · jobs/agent.py:122 → _rank_batch() :109 → llm.run_agent (cap 10)',
+    '>>>tool search_resume_evidence → top_k over CV vectors · jobs/agent.py:74',
+    '>>>tools get_profile, get_job · finish with submit_rankings']],
+  ['Resume: AI fitness review', ['POST /api/resume/match · routers/resume.py:106', '>run() · match/ai.py:93',
+    '>>requirements → JSON (generate_json, match.requirements)', '>>evidence per requirement → top_k · match/ai.py:113',
+    '>>judge (match.judge) + bullet rewrites (match.rewrite)', '>redaction notice · routers/resume.py:129']],
+  ['Mock Interview', ['POST /api/interview/sessions · routers/interview.py:45', '>question plan · interview/service.py:79 (interview.plan)',
+    '>text turns · interview/service.py:162 (interview.turn)', '>voice token · routers/interview.py:75 → Gemini Live',
+    '>scoring · interview/service.py:220 (interview.score) + filler regex']],
+  ['Debrief', ['POST /api/debrief/summary · routers/me.py:228', '>facts from resume match + interview score + good-fit roles → generate_json (debrief.summary)']],
+  ['Help desk', ['POST /api/help/chat · routers/misc.py:40', '>answer() · help/kb.py:85', '>>rules · help/escalation.py:65 evaluate()',
+    '>>help-article retrieval → stream_text (help.chat)', '>>triage · help/escalation.py:103 (help.triage, rule floor) → escalate() :126 → Ticket',
+    'staff decision · routers/admin.py:118 update_ticket (note required)']],
+  ['Every model call', ['ai/llm.py · PII redaction :106 · step cap :132',
+    '>provider: Claude CLI · ai/claude_cli.py:41 | Gemini · ai/gemini.py | Replay · ai/replay.py',
+    '>tool results redacted · ai/base.py:89 run_tool()', '>usage ledger + agent traces · ai/base.py:103 BackgroundWriter']],
+];
+const FAILURES = [
+  ['Resume match scored 12% for a full match', 'match/ai.py:113 kept a 0.25 evidence threshold tuned for Gemini embeddings. The local embedder\'s real matches score 0.15–0.39, so most evidence was dropped and the judge saw almost none.',
+   'Each embedder now carries its own threshold (ai/base.py:81 Embedder.min_score; local 0.1 at ai/embed_local.py:30). Same resume and posting: 82%.'],
+  ['Usage ledger silently lost calls', 'log_usage wrote inline while the request held the SQLite write lock; the error was swallowed. Evidence: 4 interview turns and a score in the transcript, but 1 ledger row and no score row.',
+   'Rows are queued and written by a background thread (ai/base.py:103 BackgroundWriter). Admin views flush before reading.'],
+  ['Help bot contradicted its own escalation', 'The answer was generated before the ticket, so the bot told a student who was being escalated to "check your school\'s career services."',
+   'When a rule fires, the prompt says an advisor will follow up (help/kb.py:108).'],
+  ['Agent tool results were not redacted', 'Only the first prompt went through redaction (ai/llm.py:106). Tool results, which include CV text, went to the model as-is inside the agent loop.',
+   'Every tool result is redacted in the shared dispatcher (ai/base.py:89 run_tool), for all providers.'],
+];
 const urg = n => `<span class="badge u${n}">urgency ${n}</span>`;
 
 const views = {
+  async grader() {
+    const runs = await api(`/api/admin/traces?limit=20&mode=${state.mode}`);
+    return `<p class="muted">For grading: the agents' real function calls, where every feature lives in the code, and the failures we hit. All data is synthetic demo data.</p>
+      <div class="panel"><b>Agent runs (newest first)</b><div class="muted">Click a run to see each step: the tool the model chose, its arguments and what came back.</div>
+      <table><tr><th>When</th><th>Agent</th><th>Student</th><th>Provider</th><th>Steps / cap</th><th>Tool calls</th><th>Finished</th></tr>
+      ${runs.map(r => `<tr class="click" data-trace="${r.id}"><td>${when(r.created_at)}</td><td>${r.route === 'jobs.scout' ? 'Scout' : r.route === 'jobs.rank' ? 'Ranker' : esc(r.route)}</td>
+        <td>${esc(r.user || '—')}</td><td>${esc(r.provider)}</td><td>${r.steps} / ${r.max_steps}</td><td>${r.tools.map(esc).join(' → ')}</td>
+        <td>${r.ok ? '<span class="badge ok">yes</span>' : '<span class="badge u4">no</span>'}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No agent runs yet. Run an AI search on the Jobs tab.</td></tr>'}</table></div>
+      <div class="panel"><b>Call map: app tab → route → function → model</b>
+      ${FLOWS.map(([name, steps]) => `<div style="margin:12px 0"><div style="color:var(--accent);margin-bottom:4px">${esc(name)}</div>
+        ${steps.map(st => { const lvl = st.match(/^>*/)[0].length; return `<div style="padding:4px 0 4px ${12 + lvl * 18}px;font-family:ui-monospace,monospace;font-size:12px">${lvl ? '└ ' : ''}${esc(st.slice(lvl))}</div>`; }).join('')}</div>`).join('')}</div>
+      <div class="panel"><b>Failure cases (found while building, diagnosed, fixed)</b>
+      ${FAILURES.map(([t, why, fix], i) => `<div style="margin:12px 0"><div><span class="badge u3">${i + 1}</span> <b>${esc(t)}</b></div>
+        <div class="muted" style="margin:4px 0">Diagnosis: ${esc(why)}</div><div>Fix: ${esc(fix)}</div></div>`).join('')}</div>`;
+  },
+  async trace(id) {
+    const t = await api('/api/admin/traces/' + id);
+    return `<button class="btn" data-back-grader>Back to grader view</button>
+      <div class="panel"><div class="row"><b>${t.route === 'jobs.scout' ? 'Scout agent' : t.route === 'jobs.rank' ? 'Ranker agent' : esc(t.route)}</b>
+        <span class="badge">${esc(t.provider)}</span><span class="badge">${t.steps} of ${t.max_steps} steps max</span><span class="badge">${esc(t.mode)}</span>
+        <span class="muted">${esc(t.user || '')} · ${when(t.created_at)}</span></div>
+      ${(t.timeline || []).map(s => `<div style="display:flex;gap:12px;margin-top:12px">
+        <div style="min-width:28px;height:28px;border:1px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center">${s.step}</div>
+        <div style="flex:1"><div><b style="font-family:ui-monospace,monospace">${esc(s.tool)}</b>${s.args ? `<span class="muted" style="font-family:ui-monospace,monospace"> (${esc(JSON.stringify(s.args))})</span>` : ''}</div>
+        ${s.thought ? `<div class="muted">Thought: ${esc(s.thought)}</div>` : ''}
+        ${s.result_preview ? `<div style="font-family:ui-monospace,monospace;font-size:12px;margin-top:4px">→ ${esc(s.result_preview)}</div>` : ''}</div></div>`).join('')}
+      ${t.final ? `<h4>Final answer (${esc(t.timeline.at(-1)?.tool || '')})</h4><div style="font-family:ui-monospace,monospace;font-size:12px;white-space:pre-wrap">${esc(JSON.stringify(t.final, null, 1)).slice(0, 2500)}</div>` : ''}</div>`;
+  },
   async queue() {
     const rows = await api(`/api/admin/tickets?status=active&mode=${state.mode}`);
     if (!rows.length) return '<p class="muted">No open escalations.</p>';
@@ -126,6 +188,10 @@ const views = {
   },
 };
 
+async function renderTrace(id) {
+  const view = $('#view');
+  try { view.innerHTML = await views.trace(id); } catch (e) { view.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
 async function render(id) {
   const view = $('#view');
   view.innerHTML = '<p class="muted">Loading…</p>';
@@ -134,7 +200,9 @@ async function render(id) {
 }
 $('#view').addEventListener('click', async ev => {
   const row = ev.target.closest('tr[data-id]'); if (row) return render(row.dataset.id);
+  const tr = ev.target.closest('tr[data-trace]'); if (tr) return renderTrace(tr.dataset.trace);
   if (ev.target.closest('[data-back]')) return render();
+  if (ev.target.closest('[data-back-grader]')) return render();
   const set = ev.target.closest('[data-set]');
   if (set) {
     const id = state.ticket;

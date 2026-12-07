@@ -278,6 +278,22 @@ class LlmCall(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
+class AgentTrace(Base):
+    """One agent run (scout or ranker): every tool call the model made, for the grader view."""
+
+    __tablename__ = "agent_traces"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str | None] = mapped_column(String(32), index=True)  # not FK: kept for grading, anonymized
+    route: Mapped[str] = mapped_column(String(40))  # jobs.scout | jobs.rank
+    provider: Mapped[str] = mapped_column(String(16))
+    mode: Mapped[str] = mapped_column(String(8), default="live", index=True)
+    max_steps: Mapped[int] = mapped_column(Integer, default=0)
+    steps: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    final: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    ok: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
 class Ticket(Base):
     """Help-chat escalation to career center staff. Rules decide IF a conversation escalates; the triage
     model only ranks it. Resolution is always a human action in the admin panel."""

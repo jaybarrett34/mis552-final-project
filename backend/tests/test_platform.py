@@ -237,3 +237,60 @@ def test_queue_review_and_resolution_loop(client, student, staff):
     accts = {a["username"]: a for a in staff.get("/api/admin/accounts").json()}
     assert accts["staff"]["role"] == "staff" and accts["demo"]["origin"] == "live"
     assert json.dumps(staff.get("/api/admin/overview?mode=demo").json())  # filters work
+
+
+# ── audit fixes: redaction everywhere, traces for grading, honest help bot ──
+
+
+def test_bare_profile_links_are_redacted():
+    assert "[URL]" in safeguards.redact("see linkedin.com/in/someone-123").text
+
+
+def test_agent_tool_observations_are_redacted(fake_llm):
+    """CV text returned by a tool must not reach the model unredacted (base.run_tool)."""
+    seen = []
+    tools = [Tool("get_profile", "cv", {"type": "object"}, lambda: {"cv_overview": "maya@example.edu (520) 555-0142"}),
+             Tool("finish", "done", {"type": "object"}, lambda **k: k)]
+    fake_llm.replies["t.agent"] = lambda call: [("get_profile", {}), ("finish", {"ok": True})]
+    res = llm.run_agent(system="s", prompt="p", tools=tools, final_tool="finish", route="t.agent")
+    seen.append(res.trace[0]["result_preview"])
+    assert "example.edu" not in seen[0] and "[EMAIL]" in seen[0] and "[PHONE]" in seen[0]
+
+
+def test_agent_runs_are_traced_for_grading(client, fake_llm, staff):
+    from app.ai.base import TRACES
+
+    tools = [Tool("lookup", "x", {"type": "object"}, lambda q: {"hits": 1}), Tool("finish", "done", {"type": "object"}, lambda **k: k)]
+    fake_llm.replies["jobs.scout"] = lambda call: [("lookup", {"q": "sql"}), ("finish", {"ids": []})]
+    llm.run_agent(system="s", prompt="p", tools=tools, final_tool="finish", route="jobs.scout", max_steps=8)
+    TRACES.flush()
+    listed = staff.get("/api/admin/traces").json()
+    t = next(x for x in listed if x["route"] == "jobs.scout")
+    assert t["tools"] == ["lookup", "finish"] and t["max_steps"] == 8
+    full = staff.get(f"/api/admin/traces/{t['id']}").json()
+    assert full["timeline"][0]["args"] == {"q": "sql"}
+
+
+def test_help_bot_is_told_about_the_escalation(client, student, fake_llm):
+    fake_llm.replies["help.chat"] = "An advisor will follow up."
+    fake_llm.replies["help.triage"] = {"category": "human", "urgency": 2, "coaching_need": 2, "summary": "s"}
+    student.post("/api/help/chat", json={"messages": [{"text": "can I talk to a real person please", "me": True}]})
+    chat = next(c for c in fake_llm.calls if c.route == "help.chat")
+    assert "being escalated to a career-center advisor" in chat.prompt
+
+
+def test_redaction_notice_text():
+    assert safeguards.describe({"EMAIL": 1, "PHONE": 2}) == "1 email and 2 phone numbers"
+
+
+def test_resume_match_reports_what_was_redacted(client, student, fake_llm):
+    from tests.conftest import JD, RESUME
+
+    student.post("/api/resumes", json={"text": RESUME})
+    fake_llm.replies.update({
+        "match.requirements": {"requirements": [{"term": "SQL", "weight": 0.9, "required": True}]},
+        "match.judge": lambda call: (_ for _ in ()).throw(llm.AIUnavailable("x")),
+    })
+    ev = sse(student.post("/api/resume/match", json={"jd_text": JD, "mode": "ai-fitness"}))
+    res = next(e for e in ev if e["type"] == "result")
+    assert res["privacy"]["note"] == "Removed 1 email before AI review."

@@ -105,8 +105,10 @@ def answer(db: Session, messages: list[dict], user_id: str) -> Iterator[dict]:
     yield {"type": "sources", "sources": [{"doc": h.doc, "heading": h.heading} for h in hits_kb]}
     articles = "\n\n".join(f"### {h.heading}\n{h.text}" for h in hits_kb)
     history = "\n".join(f"{'USER' if m.get('me') else 'ASSISTANT'}: {m['text']}" for m in messages[-8:-1])
+    note = (f"\nNOTE: this conversation is being escalated to a career-center advisor ({hits[0].category}). "
+            "Say a person will follow up. Do not tell the student to contact anyone else.\n" if hits else "")
     prompt = (f"HELP ARTICLES:\n{articles}\n\nCONVERSATION:\n{history}\n"
-              f"{as_data('student-question', question)}\nASSISTANT:")
+              f"{as_data('student-question', question)}{note}\nASSISTANT:")
     reply = []
     try:
         for delta in llm.stream_text(prompt, system=SYSTEM, route="help.chat", user_id=user_id, tier="fast",

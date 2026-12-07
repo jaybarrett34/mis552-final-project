@@ -3,7 +3,7 @@
   "username": "maya",
   "tier": "pro",
   "role_family": "data analyst",
-  "resume": "Maya Torres\nB.S. Statistics, University of Arizona, 2027\nEXPERIENCE\nData Intern, Tucson Water District, Summer 2026\n\u2022 Built a SQL + Tableau dashboard tracking 40 pump stations, used weekly by 6 supervisors.\n\u2022 Cleaned 3 years of meter data in Python, cutting report prep from 2 days to 3 hours.\nPROJECTS\n\u2022 A/B test analysis of a campus newsletter (n=2,100); presented results to student government.\nSKILLS\nSQL, Python, Excel, Tableau, statistics, R"
+  "resume": "Maya Torres\nmaya.torres@example.edu | (520) 555-0142 | linkedin.com/in/maya-torres-demo\nB.S. Statistics, University of Arizona, 2027\nEXPERIENCE\nData Intern, Tucson Water District, Summer 2026\n\u2022 Built a SQL + Tableau dashboard tracking 40 pump stations, used weekly by 6 supervisors.\n\u2022 Cleaned 3 years of meter data in Python, cutting report prep from 2 days to 3 hours.\nPROJECTS\n\u2022 A/B test analysis of a campus newsletter (n=2,100); presented results to student government.\nSKILLS\nSQL, Python, Excel, Tableau, statistics, R"
  },
  {
   "username": "dev",

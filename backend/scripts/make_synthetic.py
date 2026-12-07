@@ -4,7 +4,7 @@
 
 jobs.json      48 postings from fictional employers, with real requirement lists so matching/ranking work
 students.json  4 synthetic students (resume text + target profile) for demo accounts and the admin panel
-All names, companies and contact details are invented."""
+All names, companies and contact details are invented (example.edu, 555-01xx numbers), so redaction is visible."""
 
 from __future__ import annotations
 
@@ -62,6 +62,7 @@ def job(i: int) -> dict:
 
 STUDENTS = [
     {"username": "maya", "tier": "pro", "role_family": "data analyst", "resume": """Maya Torres
+maya.torres@example.edu | (520) 555-0142 | linkedin.com/in/maya-torres-demo
 B.S. Statistics, University of Arizona, 2027
 EXPERIENCE
 Data Intern, Tucson Water District, Summer 2026

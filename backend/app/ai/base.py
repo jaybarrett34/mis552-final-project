@@ -87,25 +87,28 @@ class Embedder(ABC):
 
 
 def run_tool(tools: dict[str, Tool], name: str, args: dict[str, Any]) -> Any:
-    """Shared tool dispatch: unknown tools and tool errors go back to the model as data, never to the user."""
+    """Shared tool dispatch for every provider's agent loop. Unknown tools and tool errors go back to the model as
+    data, never to the user, and every observation is PII-redacted (tool results include CV text)."""
+    from app.governance.safeguards import redact_obj
+
     tool = tools.get(name)
     if not tool:
         return {"error": f"unknown tool {name}"}
     try:
-        return tool.fn(**args)
+        return redact_obj(tool.fn(**args))
     except Exception as e:  # noqa: BLE001
         return {"error": str(e)[:300]}
 
 
-class UsageLedger:
-    """Every provider logs through here so the admin panel sees one consistent ledger (tagged live vs demo).
-
-    Rows are queued and written by a background thread: an AI call often happens inside a request that holds the
-    SQLite write lock, so writing inline would fail (and used to drop the row silently)."""
+class BackgroundWriter:
+    """Queues rows for one table and writes them from a background thread. AI calls often happen inside a request
+    that holds the SQLite write lock, so writing inline fails (and used to drop rows silently).
+    Used for the usage ledger (every model call) and for agent traces (every agent run)."""
 
     MAX_PENDING = 5000
 
-    def __init__(self) -> None:
+    def __init__(self, model_name: str) -> None:
+        self.model_name = model_name
         self._rows: list[dict[str, Any]] = []
         self._lock = threading.Lock()
         self._thread: threading.Thread | None = None
@@ -115,7 +118,7 @@ class UsageLedger:
             if len(self._rows) < self.MAX_PENDING:
                 self._rows.append(row)
             if self._thread is None or not self._thread.is_alive():
-                self._thread = threading.Thread(target=self._loop, name="usage-ledger", daemon=True)
+                self._thread = threading.Thread(target=self._loop, name=f"writer-{self.model_name}", daemon=True)
                 self._thread.start()
 
     def _loop(self) -> None:
@@ -130,11 +133,12 @@ class UsageLedger:
         if not rows:
             return 0
         try:
+            from app import models
             from app.db import session_scope
-            from app.models import LlmCall
 
+            model = getattr(models, self.model_name)
             with session_scope() as db:
-                db.add_all(LlmCall(**r) for r in rows)
+                db.add_all(model(**r) for r in rows)
             return len(rows)
         except Exception:  # never break a request; retry next tick
             log.debug("usage flush failed; will retry", exc_info=True)
@@ -143,7 +147,13 @@ class UsageLedger:
             return 0
 
 
-LEDGER = UsageLedger()
+LEDGER = BackgroundWriter("LlmCall")  # every model call: provider, route, tokens, cost, live/demo
+TRACES = BackgroundWriter("AgentTrace")  # every agent run: the step-by-step tool calls, for the grader view
+
+
+def flush_all() -> None:
+    LEDGER.flush()
+    TRACES.flush()
 
 
 def log_usage(*, provider: str, route: str, model: str, input_tokens: int = 0, output_tokens: int = 0,

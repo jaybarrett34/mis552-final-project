@@ -16,7 +16,7 @@ _PII: list[tuple[str, re.Pattern[str]]] = [
     ("SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
     ("CARD", re.compile(r"\b(?:\d[ -]?){13,16}\b")),
     ("PHONE", re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}(?!\d)")),
-    ("URL", re.compile(r"https?://(?:www\.)?(?:linkedin|github|facebook|instagram)\.com/\S+", re.I)),
+    ("URL", re.compile(r"(?:https?://)?(?:www\.)?(?:linkedin|github|facebook|instagram)\.com/\S+", re.I)),
     ("ADDRESS", re.compile(r"\b\d{1,5}\s+(?:[NSEW]\.?\s+)?(?:[A-Z][a-z]+\s){1,3}(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Dr|Drive|Ln|Lane|Ct|Way)\b\.?")),
 ]
 
@@ -46,6 +46,25 @@ def redact(text: str) -> Screen:
         if n:
             counts[label] = n
     return Screen(text=text, redactions=counts)
+
+
+def redact_obj(obj):
+    """Redact every string inside a tool result (dicts/lists), e.g. a CV overview returned to an agent."""
+    if isinstance(obj, str):
+        return redact(obj).text
+    if isinstance(obj, dict):
+        return {k: redact_obj(v) for k, v in obj.items()}
+    if isinstance(obj, list | tuple):
+        return [redact_obj(v) for v in obj]
+    return obj
+
+
+def describe(counts: dict[str, int]) -> str:
+    """'1 email and 1 phone number' for the on-screen redaction notice."""
+    names = {"EMAIL": "email", "PHONE": "phone number", "URL": "profile link", "ADDRESS": "street address",
+             "SSN": "ID number", "CARD": "card number"}
+    parts = [f"{n} {names.get(k, k.lower())}{'s' if n > 1 else ''}" for k, n in counts.items()]
+    return ", ".join(parts[:-1]) + (" and " if len(parts) > 1 else "") + parts[-1] if parts else ""
 
 
 def injection(text: str) -> bool:

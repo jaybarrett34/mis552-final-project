@@ -13,9 +13,9 @@ from sqlalchemy import Integer, case, cast, func, select
 from sqlalchemy.orm import Session
 
 from app.ai import llm
-from app.ai.base import LEDGER
+from app.ai.base import flush_all
 from app.db import get_db, utcnow
-from app.models import InterviewSession, JobRanking, LlmCall, MatchReport, Ticket, User
+from app.models import AgentTrace, InterviewSession, JobRanking, LlmCall, MatchReport, Ticket, User
 from app.security.identity import Viewer, require_staff
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
@@ -43,7 +43,7 @@ def _ticket(t: Ticket, username: str | None, full: bool = False) -> dict:
 @router.get("/overview")
 def overview(days: int = Query(7, ge=1, le=90), mode: Mode = "all", db: Session = Depends(get_db),
              v: Viewer = Depends(require_staff)):
-    LEDGER.flush()  # include calls still queued for the ledger
+    flush_all()  # include rows still queued by the background writers
     since = _since(days)
     calls = _mode(select(LlmCall.provider, LlmCall.route, func.count(), func.sum(LlmCall.input_tokens),
                          func.sum(LlmCall.output_tokens), func.avg(LlmCall.ms),
@@ -71,7 +71,7 @@ def overview(days: int = Query(7, ge=1, le=90), mode: Mode = "all", db: Session 
 @router.get("/accounts")
 def accounts(days: int = Query(30, ge=1, le=365), mode: Mode = "all", db: Session = Depends(get_db),
              v: Viewer = Depends(require_staff)):
-    LEDGER.flush()  # include calls still queued for the ledger
+    flush_all()  # include rows still queued by the background writers
     since = _since(days)
     usage = (select(LlmCall.user_id, func.count().label("calls"),
                     func.sum(LlmCall.input_tokens + LlmCall.output_tokens).label("tokens"),
@@ -133,7 +133,7 @@ def update_ticket(tid: str, body: TicketUpdate, db: Session = Depends(get_db), v
 @router.get("/reports")
 def reports(days: int = Query(14, ge=1, le=90), mode: Mode = "all", db: Session = Depends(get_db),
             v: Viewer = Depends(require_staff)):
-    LEDGER.flush()  # include calls still queued for the ledger
+    flush_all()  # include rows still queued by the background writers
     """Daily AI usage series + ticket resolution stats (the monitoring view)."""
     since = _since(days)
     day = func.date(LlmCall.created_at)
@@ -150,3 +150,30 @@ def reports(days: int = Query(14, ge=1, le=90), mode: Mode = "all", db: Session 
                        "by_ai_triage": sum(t.triage_by == "ai" for t in done)},
         "by_category": [{"category": c, "status": s, "count": n} for c, s, n in db.execute(by_cat)],
     }
+
+
+def _trace(t: AgentTrace, username: str | None, full: bool = False) -> dict:
+    d = {"id": t.id, "user": username, "route": t.route, "provider": t.provider, "mode": t.mode, "ok": t.ok,
+         "steps": len(t.steps or []), "max_steps": t.max_steps, "created_at": t.created_at,
+         "tools": [s.get("tool") for s in (t.steps or [])]}
+    if full:
+        d["timeline"], d["final"] = t.steps, t.final
+    return d
+
+
+@router.get("/traces")
+def traces(limit: int = Query(30, ge=1, le=200), mode: Mode = "all", db: Session = Depends(get_db),
+           v: Viewer = Depends(require_staff)):
+    """Grader view: recent agent runs, newest first."""
+    flush_all()
+    q = _mode(select(AgentTrace, User.username).outerjoin(User, User.id == AgentTrace.user_id), AgentTrace.mode, mode)
+    return [_trace(t, name) for t, name in db.execute(q.order_by(AgentTrace.created_at.desc()).limit(limit))]
+
+
+@router.get("/traces/{tid}")
+def trace(tid: int, db: Session = Depends(get_db), v: Viewer = Depends(require_staff)):
+    t = db.get(AgentTrace, tid)
+    if not t:
+        raise HTTPException(404, "Trace not found.")
+    u = db.get(User, t.user_id) if t.user_id else None
+    return _trace(t, u.username if u else None, full=True)
