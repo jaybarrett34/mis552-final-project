@@ -1,6 +1,6 @@
 """SimplifyJobs GitHub lists (Summer internships + New-Grad positions): free, keyless, student-focused.
 Each repo publishes .github/scripts/listings.json (~13 MB). We sync the ACTIVE listings into the jobs
-table (daily cron + first use) and search them locally — instant, no quota. Listings have no job
+table (daily cron + first request after STALE_HOURS) and prune listings that closed and search them locally — instant, no quota. Listings have no job
 description, so the snippet is built from category / degrees / sponsorship.
 Source: https://github.com/SimplifyJobs — credited in the UI as "Simplify"."""
 
@@ -66,6 +66,7 @@ def to_row(item: dict, default_type: str) -> dict | None:
 def sync(db: Session) -> int:
     """Upsert active listings in bulk (one existence query, then bulk insert/update)."""
     rows: dict[str, dict] = {}
+    ok = 0
     with httpx.Client(timeout=httpx.Timeout(30, connect=5), headers=UA, follow_redirects=True) as c:
         for jtype, url in FEEDS.items():
             try:
@@ -73,10 +74,13 @@ def sync(db: Session) -> int:
                     r = to_row(item, jtype)
                     if r:
                         rows[r["id"]] = r
+                ok += 1
             except Exception as e:  # one feed down shouldn't block the other
                 log.warning("simplify feed failed (%s): %s", jtype, type(e).__name__)
     if not rows:
         return 0
+    if ok == len(FEEDS):  # only prune on a complete read, so a feed outage never empties the table
+        prune(db, set(rows))
     existing = set(db.scalars(select(Job.id).where(Job.source == "simplify")))
     new = [r for k, r in rows.items() if k not in existing]
     upd = [r for k, r in rows.items() if k in existing]
@@ -87,6 +91,24 @@ def sync(db: Session) -> int:
     db.commit()
     log.info("simplify sync: %d new, %d updated", len(new), len(upd))
     return len(rows)
+
+
+def prune(db: Session, active_ids: set[str]) -> int:
+    """Drop Simplify postings that are no longer active upstream (closed or hidden), except ones a student
+    saved. This is what keeps search, the scout agent and ranking on ACTIVE listings only."""
+    from sqlalchemy import delete
+
+    from app.models import SavedJob
+
+    gone = [j for j in db.scalars(select(Job.id).where(Job.source == "simplify")) if j not in active_ids]
+    if not gone:
+        return 0
+    saved = set(db.scalars(select(SavedJob.job_id).where(SavedJob.job_id.in_(gone))))
+    drop = [j for j in gone if j not in saved]
+    for i in range(0, len(drop), 500):
+        db.execute(delete(Job).where(Job.id.in_(drop[i : i + 500])))
+    log.info("simplify prune: %d closed listings removed, %d kept (saved)", len(drop), len(saved))
+    return len(drop)
 
 
 def ensure_fresh(db: Session) -> None:

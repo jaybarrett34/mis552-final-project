@@ -8,7 +8,7 @@ cd backend
 uv sync                                   # Python 3.12 venv + deps
 uv run uvicorn main:app --reload --port 8000
 open http://localhost:8000/api/docs       # interactive API docs (disabled in production)
-uv run pytest -q                          # 20 tests, offline (AI + job APIs stubbed)
+uv run pytest -q                          # 74 tests, offline (AI + job APIs stubbed)
 uv run ruff check app
 ```
 Settings come from `../.env.local` (repo root) locally and from Vercel env vars in deploys. With no `DATABASE_URL`, local dev uses `backend/vfj.db` (SQLite).

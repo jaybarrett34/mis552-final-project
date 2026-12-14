@@ -63,6 +63,12 @@ class RecordingStore:
             return len(self._by_key)
 
 
+# Routes whose output only makes sense for the exact input: a nearest-match replay would answer a different
+# question (help chat) or label a different case (triage) or shortlist for a different search (scout). These
+# raise AIUnavailable instead, so the feature takes its honest non-AI fallback.
+EXACT_ONLY = {"help.chat", "help.triage", "jobs.scout"}
+
+
 class ReplayProvider(LLMProvider):
     name = "replay"
 
@@ -72,6 +78,8 @@ class ReplayProvider(LLMProvider):
     def _get(self, call: Call) -> Any:
         t0 = time.perf_counter()
         rec, exact = self.store.find(call)
+        if rec is not None and not exact and call.route in EXACT_ONLY:
+            rec = None
         log_usage(provider=self.name, route=call.route, model="exact" if exact else "nearest", t0=t0,
                   ok=rec is not None, user_id=call.user_id)
         if rec is None:

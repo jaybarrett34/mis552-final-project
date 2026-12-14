@@ -131,9 +131,31 @@ def test_record_then_replay_without_a_key(tmp_path, fake_llm):
     assert rec.generate_text(call) == "recorded answer"
     replay = ReplayProvider(RecordingStore(tmp_path))  # fresh process, no key
     assert replay.generate_text(call) == "recorded answer"  # exact
-    assert replay.generate_text(Call("text", "help.chat", "something else")) == "recorded answer"  # nearest
+    with pytest.raises(llm.AIUnavailable):  # help chat never replays an answer to a different question
+        replay.generate_text(Call("text", "help.chat", "something else"))
     with pytest.raises(llm.AIUnavailable):
         replay.generate_text(Call("text", "match.judge", "x"))
+    fake_llm.replies["match.requirements"] = "recorded reqs"
+    RecordingProvider(fake_llm, store).generate_text(Call("text", "match.requirements", "posting A"))
+    replay = ReplayProvider(RecordingStore(tmp_path))
+    assert replay.generate_text(Call("text", "match.requirements", "posting B")) == "recorded reqs"  # nearest is fine here
+
+
+def test_simplify_prune_keeps_active_and_saved_only(client, student):
+    from app.db import session_scope, utcnow
+    from app.jobs import simplify
+    from app.models import Job, SavedJob, User
+
+    with session_scope() as db:
+        for jid in ("simplify:open", "simplify:closed", "simplify:closed-saved"):
+            db.merge(Job(id=jid, source="simplify", title="Data Intern", company="Acme", fetched_at=utcnow()))
+        db.flush()
+        uid = db.query(User).filter_by(username="demo").one().id
+        db.merge(SavedJob(user_id=uid, job_id="simplify:closed-saved"))
+        db.flush()
+        simplify.prune(db, {"simplify:open"})
+        left = {j.id for j in db.query(Job).filter(Job.id.in_(["simplify:open", "simplify:closed", "simplify:closed-saved"]))}
+    assert left == {"simplify:open", "simplify:closed-saved"}  # closed listing gone, saved one kept
 
 
 def test_usage_ledger_tags_provider_and_mode(client, fake_llm):
