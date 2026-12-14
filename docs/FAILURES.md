@@ -22,9 +22,9 @@ Each was observed while building, diagnosed, and fixed. Cases 1-4 are also shown
 - **Fix:** every tool result is redacted in the shared dispatcher (`run_tool` in `ai/base.py`) for all providers.
 
 ## 5. Cached mode answered a different question
-- **Observed:** in replay, a question about an offer deadline got the recorded answer about a double charge (recorded before fix 3, so it also told the student no one could help), and AI search showed a software-engineer run recorded for a different search.
+- **Observed:** in replay, a question about an offer deadline got the recorded answer about a double charge (recorded before fix 3, so it also told the student no one could help), and AI search showed a software-engineer run recorded for a different search, and the text interviewer repeated the same recorded closing line on every turn.
 - **Diagnosis:** replay falls back to the latest recording for a feature when no exact match exists.
-- **Fix:** help chat, triage and the scout are exact-only and take their non-AI fallback otherwise (`EXACT_ONLY` in `ai/replay.py`; test `test_record_then_replay_without_a_key`). The README gives the TA a path that replays exactly.
+- **Fix:** help chat, triage, the scout and interview turns are exact-only and take their non-AI fallback otherwise (`EXACT_ONLY` in `ai/replay.py`; test `test_record_then_replay_without_a_key`). The README gives the TA a path that replays exactly.
 
 ## Known limitations (accepted)
 - Rankings and resume matches in cached mode were recorded for one synthetic student (maya); other Pro students see those results.

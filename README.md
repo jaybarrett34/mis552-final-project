@@ -44,8 +44,8 @@ Then follow this path; every AI step below replays a recorded live run exactly:
 
 What cached mode does and does not do:
 - Every model call goes through `app/ai/llm.py`. With `--provider replay` no model is called: `app/ai/replay.py` serves the run recorded for the same feature, system prompt and prompt from `backend/demo/recordings/*.jsonl` (52 runs, recorded with the Claude CLI on synthetic data).
-- If there is no exact recording, most features replay the latest recording for that feature. The ranker and the resume match were recorded for **maya**, so other Pro students see maya's recorded results. Help chat, triage and the scout never replay a nearest match (`EXACT_ONLY`): they take their non-AI fallback instead (top help article, rule-only triage, planned keyword search), so an answer never belongs to a different question.
-- Voice needs a Gemini key; in cached mode use the interview's text mode.
+- If there is no exact recording, most features replay the latest recording for that feature. The ranker and the resume match were recorded for **maya**, so other Pro students see maya's recorded results. Help chat, triage, the scout and interview turns never replay a nearest match (`EXACT_ONLY`): they take their non-AI fallback instead (top help article, rule-only triage, planned keyword search, the planned questions in order), so an answer never belongs to a different question.
+- Voice needs a Gemini key; in cached mode use the interview's text mode. The interviewer asks the session's planned questions in order, and scoring replays a recorded score.
 - Every row and AI call is tagged `demo`; the demo database (`backend/demo/vfj_demo.db`) is separate from live data.
 
 ## AI providers, demo mode, staff console

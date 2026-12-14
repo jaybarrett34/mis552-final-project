@@ -64,9 +64,10 @@ class RecordingStore:
 
 
 # Routes whose output only makes sense for the exact input: a nearest-match replay would answer a different
-# question (help chat) or label a different case (triage) or shortlist for a different search (scout). These
+# question (help chat), label a different case (triage), shortlist for a different search (scout) or repeat a
+# line from a different interview (interview turns ask the planned questions in order instead). These
 # raise AIUnavailable instead, so the feature takes its honest non-AI fallback.
-EXACT_ONLY = {"help.chat", "help.triage", "jobs.scout"}
+EXACT_ONLY = {"help.chat", "help.triage", "jobs.scout", "interview.turn"}
 
 
 class ReplayProvider(LLMProvider):
